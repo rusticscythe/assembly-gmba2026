@@ -1,0 +1,15 @@
+{
+  "name": "assembly-gmba2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Assembly — GMBA 2026 class event hub. Handover package: deploy this folder, the app lives in app/.",
+  "main": "app/server.js",
+  "scripts": {
+    "start": "node app/server.js",
+    "test": "npm --prefix app test"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "UNLICENSED"
+}

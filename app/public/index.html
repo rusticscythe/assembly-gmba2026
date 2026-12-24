@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050814">
+  <meta name="description" content="Global MBA 2026 class events. Create an event, open the list, keep the recap.">
+  <title>GMBA 2026 — Class events</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/landing.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="/" aria-label="Assembly — GMBA 2026">
+      <svg class="brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M20 3v34M5 11.5l30 17M35 11.5l-30 17" stroke="currentColor" stroke-width="0.55" opacity="0.55"/>
+        <circle cx="20" cy="20" r="3.1" fill="currentColor"/>
+      </svg>
+      <span class="brand__word"><strong>ASSEMBLY</strong></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#events">What's on</a>
+      <a href="#last-room">The last room</a>
+      <a href="/studio">Studio</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--small" href="/studio">New event <span class="arrow">→</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="home-hero">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero__fallback" id="hero-fallback" aria-hidden="true"></div>
+      <div class="hero__veil" aria-hidden="true"></div>
+
+      <div class="container home-hero__grid">
+        <div class="home-hero__copy">
+          <p class="eyebrow">Class events · 2026 intake</p>
+          <h1 class="display">A year of<br><em>rooms.</em></h1>
+          <p class="hero__lede">Every class event in one place. Open the list, fill the room, keep the night.</p>
+          <div class="hero__actions">
+            <a class="btn" href="#events">See what's on <span class="arrow">↓</span></a>
+            <a class="btn btn--ghost" href="/studio">Create an event</a>
+          </div>
+          <p class="hero__counts micro">
+            <span><span data-stat="events">—</span> <span data-label="events">rooms</span></span>
+            <i>·</i>
+            <span><span data-stat="guests">—</span> seats filled</span>
+            <i>·</i>
+            <span><span data-stat="recaps">—</span> <span data-label="recaps">recaps</span></span>
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="section board" id="events">
+      <div class="container">
+        <div class="board__head">
+          <div>
+            <p class="eyebrow">What's on</p>
+            <h2 class="display display--sm">The class board.</h2>
+          </div>
+          <a class="link-arrow" href="/studio?view=events">All events <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="event-board" id="event-board" aria-live="polite">
+          <div class="event-card event-card--skeleton"></div>
+          <div class="event-card event-card--skeleton"></div>
+          <div class="event-card event-card--skeleton"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section last-room" id="last-room">
+      <div class="container">
+        <div class="last-room__grid">
+          <article class="snapshot">
+            <div class="snapshot__photo">
+              <img id="snapshot-photo" src="/assets/photos/table-group.jpg" alt="The last class room" loading="lazy">
+              <span class="snapshot__badge micro">The last room</span>
+            </div>
+            <div class="snapshot__body">
+              <span class="chip chip--ok" id="snapshot-chip">Recap published</span>
+              <h2 class="snapshot__title" id="snapshot-headline">That was the table.</h2>
+              <p class="snapshot__dek" id="snapshot-dek">Ten seats, one founder, and a lunch that ran on real talk.</p>
+              <div class="snapshot__keywords" id="snapshot-keywords">
+                <span>Insightful</span><span>Candid</span><span>Community</span>
+              </div>
+              <a class="link-arrow" id="snapshot-link" href="/e/founder-series-01/recap">Walk through the recap <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <aside class="how">
+            <p class="eyebrow">Three steps</p>
+            <ol class="how__list">
+              <li>
+                <span class="how__num">01</span>
+                <div><b>Add the event</b><p>Title, date, room, seats. Publish in a minute.</p></div>
+              </li>
+              <li>
+                <span class="how__num">02</span>
+                <div><b>Share one link</b><p>People reserve a seat, manage it, and get a ticket. No accounts.</p></div>
+              </li>
+              <li>
+                <span class="how__num">03</span>
+                <div><b>Keep the recap</b><p>Check everyone in, then turn the notes into a page worth sending.</p></div>
+              </li>
+            </ol>
+            <a class="btn btn--small" href="/studio">Open Studio <span class="arrow">→</span></a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer footer--slim">
+    <div class="container footer__slim">
+      <span class="micro">ASSEMBLY · GMBA 2026 · built on the Founder's Table codebase</span>
+      <span class="micro"><a href="/studio">Studio</a> · <a href="/api/health">Health</a> · sealed data, seeded demo</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/ui.js" defer></script>
+  <script src="/assets/js/starfield.js" defer></script>
+  <script type="module" src="/assets/js/landing.js"></script>
+</body>
+</html>

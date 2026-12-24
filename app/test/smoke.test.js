@@ -1,0 +1,194 @@
+'use strict';
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const PORT = 4199;
+const BASE = `http://127.0.0.1:${PORT}`;
+const DB = path.join('/tmp', `assembly-test-${process.pid}.db`);
+const ROOT = path.join(__dirname, '..');
+
+let server;
+
+let organizerCookie = '';
+
+async function api(pathname, options = {}) {
+  const res = await fetch(BASE + pathname, {
+    headers: {
+      'content-type': 'application/json',
+      ...(organizerCookie ? { cookie: organizerCookie } : {}),
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+  const body = await res.json().catch(() => null);
+  return { res, body };
+}
+
+async function signInAsOrganizer() {
+  const res = await fetch(`${BASE}/api/studio/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ passcode: 'gmba2026' }),
+  });
+  if (!res.ok) throw new Error('Could not sign in as organizer');
+  organizerCookie = (res.headers.get('set-cookie') || '').split(';')[0];
+}
+
+before(async () => {
+  server = spawn(process.execPath, ['server.js'], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', ASSEMBLY_DB: DB },
+    stdio: 'ignore',
+  });
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    try {
+      const { res } = await api('/api/health');
+      if (res.ok) { await signInAsOrganizer(); return; }
+    } catch { /* not up yet */ }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error('Prototype server did not start');
+});
+
+after(() => {
+  if (server) server.kill('SIGTERM');
+  for (const suffix of ['', '-wal', '-shm']) {
+    try { fs.rmSync(DB + suffix, { force: true }); } catch { /* ignore */ }
+  }
+});
+
+test('health and seed data', async () => {
+  const { res, body } = await api('/api/health');
+  assert.equal(res.status, 200);
+  assert.equal(body.ok, true);
+  const events = await api('/api/events');
+  assert.equal(events.res.status, 200);
+  const slugs = events.body.events.map((e) => e.slug);
+  assert.ok(slugs.includes('founder-series-02'));
+  assert.ok(!slugs.includes('founder-series-03'), 'drafts stay private');
+  const open = events.body.events.find((e) => e.slug === 'founder-series-02');
+  assert.equal(open.state, 'open');
+  assert.equal(open.counts.confirmed, 9);
+});
+
+test('RSVP lifecycle: create, duplicate, cancel, restore', async () => {
+  const email = `lifecycle.${Date.now()}@example.com`;
+  const created = await api('/api/events/founder-series-02/rsvp', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Lifecycle Guest', email, answers: { building: 'A test rig' } }),
+  });
+  assert.equal(created.res.status, 201);
+  assert.equal(created.body.waitlisted, false);
+  assert.match(created.body.guest.ticketCode, /^ASM-/);
+  const token = created.body.manageToken;
+
+  const duplicate = await api('/api/events/founder-series-02/rsvp', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Lifecycle Guest', email }),
+  });
+  assert.equal(duplicate.res.status, 409);
+  assert.equal(duplicate.body.error, 'already_registered');
+
+  const byToken = await api(`/api/guest?token=${encodeURIComponent(token)}`);
+  assert.equal(byToken.res.status, 200);
+  assert.equal(byToken.body.guest.name, 'Lifecycle Guest');
+
+  const canceled = await api('/api/guest/cancel', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+  assert.equal(canceled.res.status, 200);
+  assert.equal(canceled.body.guest.status, 'canceled');
+
+  const restored = await api('/api/guest/restore', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+  assert.equal(restored.res.status, 200);
+  assert.equal(restored.body.guest.status, 'confirmed');
+});
+
+test('capacity and waitlist on a full room', async () => {
+  const full = await api('/api/events/robotics-demo-night');
+  assert.equal(full.body.event.state, 'full');
+  const email = `waitlist.${Date.now()}@example.com`;
+  const joined = await api('/api/events/robotics-demo-night/rsvp', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Waitlist Guest', email }),
+  });
+  assert.equal(joined.res.status, 202);
+  assert.equal(joined.body.waitlisted, true);
+  assert.equal(joined.body.guest.status, 'waitlisted');
+});
+
+test('published recap is complete', async () => {
+  const { res, body } = await api('/api/events/founder-series-01/recap');
+  assert.equal(res.status, 200);
+  assert.equal(body.recap.keywords.length, 3);
+  assert.equal(body.recap.quotes.length, 7);
+  assert.equal(body.recap.photos.length, 6);
+  assert.equal(body.recap.status, undefined);
+  assert.ok(body.recap.summary.length > 100);
+});
+
+test('v1 migration is idempotent and verifies links', async () => {
+  const { res, body } = await api('/api/studio/migrate', {
+    method: 'POST',
+    body: JSON.stringify({ source: 'fixture', eventId: 'founder-series-01', dryRun: true }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal(body.report.rowsRead, 12);
+  assert.equal(body.report.imported, 0);
+  assert.equal(body.report.skippedDuplicates, 12);
+  assert.equal(body.report.verified.ticketCodes, 12);
+  assert.equal(body.report.verified.manageLinks, 12);
+});
+
+test('event creation publishes a page', async () => {
+  const title = `Test Room ${Date.now()}`;
+  const { res, body } = await api('/api/studio/events', {
+    method: 'POST',
+    body: JSON.stringify({
+      title,
+      startsAt: '2027-02-01T18:30:00+08:00',
+      endsAt: '2027-02-01T21:00:00+08:00',
+      capacity: 12,
+      venue: 'Test Hall',
+      city: 'Beijing',
+    }),
+  });
+  assert.equal(res.status, 201);
+  assert.equal(body.event.title, title);
+  assert.equal(body.event.status, 'published');
+  const page = await api(`/api/events/${body.event.slug}`);
+  assert.equal(page.res.status, 200);
+  assert.equal(page.body.event.capacity, 12);
+});
+
+test('check-in toggles and is reflected in counts', async () => {
+  const event = await api('/api/studio/events/founder-series-02');
+  const guest = event.body.guests.find((g) => g.status === 'confirmed');
+  assert.ok(guest);
+  const checked = await api(`/api/studio/guests/${guest.id}/checkin`, {
+    method: 'POST',
+    body: JSON.stringify({ checkedIn: true }),
+  });
+  assert.equal(checked.res.status, 200);
+  assert.ok(checked.body.guest.checkedInAt);
+  const refreshed = await api('/api/studio/events/founder-series-02');
+  assert.ok(refreshed.body.event.counts.checked_in >= 1);
+});
+
+test('CSV export is well formed', async () => {
+  const res = await fetch(BASE + '/api/studio/events/founder-series-01/export.csv', { headers: { cookie: organizerCookie } });
+  assert.equal(res.status, 200);
+  const text = await res.text();
+  const lines = text.trim().split(/\r?\n/);
+  assert.equal(lines[0].replace(/^\uFEFF/, ''), 'ticket_code,name,email,status,plus_ones,checked_in_at,created_at,canceled_at');
+  assert.ok(lines.length >= 13);
+});

@@ -1,0 +1,17 @@
+{
+  "name": "assembly-prototype",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Assembly — event creation, RSVP, door and AI recap. Runnable prototype.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node -e \"require('node:fs').rmSync('.data', { recursive: true, force: true })\"",
+    "test": "node --test",
+    "reset-class": "node scripts/reset-class.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "UNLICENSED"
+}

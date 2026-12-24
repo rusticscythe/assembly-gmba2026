@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050814">
+  <meta name="description" content="An Assembly event. Reserve a seat, manage your RSVP, and read the recap.">
+  <title>Event — Assembly</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/event.css">
+</head>
+<body class="event-body" data-theme="ink">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="ev-nav">
+    <a class="brand" href="/" aria-label="Assembly — home">
+      <svg class="brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M20 3v34M5 11.5l30 17M35 11.5l-30 17" stroke="currentColor" stroke-width="0.55" opacity="0.55"/>
+        <circle cx="20" cy="20" r="3.1" fill="currentColor"/>
+      </svg>
+      <span class="brand__word"><strong>ASSEMBLY</strong></span>
+    </a>
+    <div class="ev-nav__series" id="series-label">FOUNDER'S TABLE</div>
+    <div class="ev-nav__actions">
+      <a class="nav__login" href="/studio" id="studio-link">Studio</a>
+      <a class="btn btn--small" href="#rsvp" id="nav-rsvp">Reserve a seat</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="ev-hero" id="hero">
+      <div class="ev-hero__bg" id="hero-bg" aria-hidden="true"></div>
+      <div class="ev-hero__stars" id="hero-stars" aria-hidden="true"></div>
+      <svg class="ev-hero__arc" viewBox="0 0 1400 800" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="evArc" x1="0" y1="0" x2="1400" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#e6c57e" stop-opacity="0"/>
+            <stop offset="0.3" stop-color="#f7e4b2" stop-opacity="0.55"/>
+            <stop offset="0.75" stop-color="#e6c57e" stop-opacity="0.5"/>
+            <stop offset="1" stop-color="#e6c57e" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M-40 640C240 300 520 220 760 360c220 128 380 178 680 30" stroke="url(#evArc)" stroke-width="1.2"/>
+      </svg>
+
+      <div class="container ev-hero__grid">
+        <div class="ev-hero__copy">
+          <p class="eyebrow" id="edition">FOUNDER SERIES #02</p>
+          <h1 class="display ev-title" id="ev-title">Building With<br><em>Machines.</em></h1>
+          <p class="ev-sub" id="ev-subtitle">What changes when software gets a body.</p>
+          <p class="ev-lede" id="ev-description"></p>
+
+          <dl class="ev-meta" id="ev-meta">
+            <div><dt>Date</dt><dd id="meta-date">—</dd></div>
+            <div><dt>Time</dt><dd id="meta-time">—</dd></div>
+            <div><dt>Room</dt><dd id="meta-venue">—</dd></div>
+          </dl>
+
+          <div class="ev-actions">
+            <a class="btn" href="#rsvp" id="hero-cta">Reserve a seat <span class="arrow">→</span></a>
+            <button class="btn btn--ghost" type="button" id="calendar-btn">Add to calendar</button>
+            <a class="btn btn--ghost" href="#" id="recap-cta" hidden>Read the recap</a>
+          </div>
+          <p class="ev-hero__fine micro" id="hero-fine">Free · one seat per email · manage your RSVP anytime</p>
+        </div>
+
+        <aside class="ev-aside">
+          <div class="room-card glass">
+            <div class="room-card__head">
+              <span class="micro">The room</span>
+              <span class="chip" id="state-chip">Open</span>
+            </div>
+            <div class="room-card__count">
+              <b id="seats-left">—</b>
+              <span id="seats-label">seats left</span>
+            </div>
+            <div class="seat-grid" id="seat-grid" aria-hidden="true"></div>
+            <div class="room-card__foot">
+              <span id="seat-summary">—</span>
+              <span class="micro" id="cap-label">—</span>
+            </div>
+            <div class="room-card__people" id="recent-guests"></div>
+          </div>
+
+          <div class="speaker-card glass" id="speaker-card" hidden>
+            <div class="speaker-card__photo" id="speaker-photo"></div>
+            <div>
+              <p class="micro">In the chair</p>
+              <h3 id="speaker-name">—</h3>
+              <p class="speaker-card__role" id="speaker-role">—</p>
+              <p class="speaker-card__bio" id="speaker-bio"></p>
+            </div>
+          </div>
+
+          <div class="aside-note micro" id="aside-note">
+            <span class="dot-live"></span> Registration open · seats update live
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section ev-story" id="story">
+      <div class="container ev-story__grid">
+        <div>
+          <p class="eyebrow">The evening</p>
+          <h2 class="display display--sm" id="story-title">A room,<br>not a <em>stage.</em></h2>
+        </div>
+        <div class="ev-story__body">
+          <p class="lede" id="story-lede"></p>
+          <div class="ev-beats" id="ev-beats"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ev-rsvp" id="rsvp">
+      <div class="container ev-rsvp__grid">
+        <div class="ev-rsvp__copy">
+          <p class="eyebrow" id="rsvp-eyebrow">Reserve a seat</p>
+          <h2 class="display display--sm" id="rsvp-title">Take<br>the <em>chair.</em></h2>
+          <p class="lede" id="rsvp-lede">One form, one seat, one private link. No account to create, no app to download.</p>
+          <ul class="tick-list tick-list--gold">
+            <li id="fact-price">Free to attend</li>
+            <li>One active seat per email address</li>
+            <li>Your private manage link is shown after you reserve</li>
+            <li id="fact-deadline">RSVP closes when the room fills, or 20 Jan</li>
+          </ul>
+          <p class="ev-rsvp__note micro" id="rsvp-note">Questions? Reply to the invitation or write to the host.</p>
+        </div>
+
+        <div class="ev-form glass" id="rsvp-card">
+          <form id="rsvp-form" novalidate>
+            <div class="ev-form__head">
+              <p class="micro" id="form-mode">RSVP</p>
+              <span class="chip chip--muted" id="form-seats">— seats left</span>
+            </div>
+            <div class="field">
+              <label for="rsvp-name">Full name</label>
+              <input id="rsvp-name" name="name" type="text" autocomplete="name" placeholder="Ada Lovelace" required maxlength="80">
+            </div>
+            <div class="field">
+              <label for="rsvp-email">Email</label>
+              <input id="rsvp-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+              <span class="field__hint">Used to manage your seat. No newsletter.</span>
+            </div>
+            <div class="field">
+              <label for="rsvp-plus">Bringing anyone?</label>
+              <select id="rsvp-plus" name="plusOnes">
+                <option value="0">Just me</option>
+                <option value="1">Me + 1</option>
+                <option value="2">Me + 2</option>
+              </select>
+            </div>
+            <div id="custom-questions"></div>
+            <p class="field__error" id="rsvp-error" role="alert" aria-live="polite"></p>
+            <button class="btn btn--wide" type="submit" id="rsvp-submit">Reserve my seat <span class="arrow">→</span></button>
+            <p class="ev-form__fine">By reserving you agree to receive event-related emails only. Your data stays with the host.</p>
+          </form>
+
+          <div class="ev-success" id="rsvp-success" hidden>
+            <div class="ev-success__head">
+              <span class="chip chip--ok" id="success-chip">Confirmed</span>
+              <span class="micro" id="success-code">ASM-000000</span>
+            </div>
+            <h3 id="success-title">You're in.</h3>
+            <p id="success-copy">Your seat is saved. Keep this page — it is your ticket and your manage link.</p>
+            <div class="ticket-stub" id="ticket-stub">
+              <div class="ticket-stub__qr" id="ticket-qr"></div>
+              <div class="ticket-stub__info">
+                <span class="micro">Admit one</span>
+                <strong id="stub-name">—</strong>
+                <span id="stub-event">—</span>
+                <span id="stub-date">—</span>
+              </div>
+            </div>
+            <div class="ev-success__actions">
+              <button class="btn btn--small" type="button" id="copy-manage">Copy manage link</button>
+              <a class="btn btn--small btn--ghost" href="#" id="open-ticket">Open my ticket</a>
+            </div>
+            <p class="ev-success__fine micro">Private link · anyone with it can manage this seat</p>
+          </div>
+
+          <div class="ev-closed" id="rsvp-closed" hidden>
+            <span class="chip chip--muted" id="closed-chip">Closed</span>
+            <h3 id="closed-title">This room has closed.</h3>
+            <p id="closed-copy"></p>
+            <a class="btn btn--wide" href="#" id="closed-recap">Read the recap <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ev-practical" id="practical">
+      <div class="container">
+        <div class="ev-practical__grid">
+          <div>
+            <p class="micro">Good to know</p>
+            <h4>Arrive early. Stay late.</h4>
+            <p>Doors open 15 minutes before. The room is small on purpose — there is no back row.</p>
+          </div>
+          <div>
+            <p class="micro">Getting there</p>
+            <h4 id="practical-venue">—</h4>
+            <p id="practical-city">—</p>
+          </div>
+          <div>
+            <p class="micro">Afterwards</p>
+            <h4>The recap stays.</h4>
+            <p>Notes, photos and the questions we did not finish, kept on one page you can send to someone who missed it.</p>
+          </div>
+          <div>
+            <p class="micro">A seat is a promise</p>
+            <h4>If you can't come</h4>
+            <p>Release your seat from your private link so someone on the waitlist can take it. No awkward message needed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ev-footer">
+    <div class="container ev-footer__inner">
+      <div>
+        <a class="brand" href="/" aria-label="Assembly — home">
+          <svg class="brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" stroke="currentColor" stroke-width="1.1"/>
+            <path d="M20 3v34M5 11.5l30 17M35 11.5l-30 17" stroke="currentColor" stroke-width="0.55" opacity="0.55"/>
+            <circle cx="20" cy="20" r="3.1" fill="currentColor"/>
+          </svg>
+          <span class="brand__word"><strong>ASSEMBLY</strong></span>
+        </a>
+        <p class="micro" style="margin-top:12px">Page, RSVP, door and memory — one thread.</p>
+      </div>
+      <div class="ev-footer__links">
+        <a href="/studio" id="footer-studio">Organizer studio</a>
+        <a href="#" id="footer-recap">Recap</a>
+        <a href="/e/founder-series-01/recap">Founder Series #01</a>
+        <a href="/api/health">Health</a>
+      </div>
+      <p class="micro">© 2026 Assembly · prototype with seeded data</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="proto-badge">PROTOTYPE · SEEDED</div>
+
+  <script src="/assets/js/ui.js" defer></script>
+  <script src="/assets/js/starfield.js" defer></script>
+  <script src="/vendor/qrcode.js" defer></script>
+  <script type="module" src="/assets/js/event.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+ticket_code,name,email,status,manage_token,created_at,updated_at,canceled_at
+FT-4K7P2M,Aisha Rahman,aisha.rahman@example.com,active,q8mN2vK4pR7sT1wX5yZ3aB6cD9eF0gH2,2026-11-29T20:04:12+08:00,2026-11-29T20:04:12+08:00,
+FT-8M2QXL,Chen Yu,chen.yu@example.com,active,r3tY6uI8oP1aS4dF7gH0jK2lZ5xC9vB3,2026-11-29T20:11:48+08:00,2026-11-29T20:11:48+08:00,
+FT-3R9WKD,Sofia Lindqvist,sofia.l@example.com,active,w1eR4tY7uI0oP3aS6dF9gH2jK5lZ8xC1,2026-11-30T08:22:03+08:00,2026-11-30T08:22:03+08:00,
+FT-6T4NBA,Daniel Osei,daniel.osei@example.com,active,a2sD5fG8hJ1kL4zX7cV0bN3mQ6wE9rT2,2026-11-30T12:45:19+08:00,2026-11-30T12:45:19+08:00,
+FT-2H8VCM,Mei Zhang,mei.zhang@example.com,active,z9xC2vB5nM8aQ1wE4rT7yU0iO3pL6kJ9,2026-12-01T09:02:55+08:00,2026-12-01T09:02:55+08:00,
+FT-7Q5RPT,Ravi Menon,ravi.menon@example.com,active,h4jK7lZ0xC3vB6nM9aQ2wE5rT8yU1iO4,2026-12-01T18:30:41+08:00,2026-12-01T18:30:41+08:00,
+FT-9L3XDF,Yuki Tanaka,yuki.tanaka@example.com,active,p0oI3uY6tR9eW2qA5sD8fG1hJ4kL7zX0,2026-12-02T10:14:27+08:00,2026-12-02T10:14:27+08:00,
+FT-5N7GHS,Amara Bello,amara.bello@example.com,active,c5vB8nM1aQ4wE7rT0yU3iO6pL9kJ2hG5,2026-12-03T14:55:09+08:00,2026-12-03T14:55:09+08:00,
+FT-1C6JWE,Lucas Ferreira,lucas.ferreira@example.com,active,f6gH9jK2lZ5xC8vB1nM4aQ7wE0rT3yU6,2026-12-04T11:08:36+08:00,2026-12-04T11:08:36+08:00,
+FT-4D9KZA,Priya Nair,priya.nair@example.com,active,t7yU0iO3pL6kJ9hG2fD5sA8wE1rT4zX7,2026-12-05T09:41:52+08:00,2026-12-05T09:41:52+08:00,
+FT-0P2MVT,Jonas Weber,jonas.weber@example.com,canceled,l8kJ1hG4fD7sA0wE3rT6yU9iO2pL5zX8,2026-12-02T16:20:11+08:00,2026-12-04T08:12:44+08:00,2026-12-04T08:12:44+08:00
+FT-8B4QRN,Hana Kim,hana.kim@example.com,canceled,m9aQ2wE5rT8yU1iO4pL7kJ0hG3fD6sA9,2026-12-03T19:33:58+08:00,2026-12-06T10:05:22+08:00,2026-12-06T10:05:22+08:00
