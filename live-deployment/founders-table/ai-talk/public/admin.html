@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04101f">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AI Talk organizer dashboard</title>
+  <link rel="icon" href="/ai-talk/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/ai-talk/assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/ai-talk/styles.css">
+</head>
+<body class="admin-body theme-ai">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="admin-header">
+    <div class="admin-header__inner">
+      <a class="ai-brand" href="/ai-talk" aria-label="GMBA AI Talk Series — event page">
+        <span class="ai-brand__mark" aria-hidden="true"><span class="ai-brand__core"></span></span>
+        <span class="ai-brand__copy">
+          <span class="ai-brand__name">GMBA AI Talk</span>
+          <span class="ai-brand__sub">Organizer</span>
+        </span>
+      </a>
+      <div class="admin-header__actions">
+        <span class="admin-header__tag" id="organizer-tag" hidden>Organizer</span>
+        <a class="btn btn--outline btn--small admin-view-event" href="/ai-talk">View event</a>
+        <button class="btn btn--small" id="logout-button" type="button" hidden>Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="admin-login" id="login-view">
+      <div class="panel">
+        <div class="panel__body">
+          <div class="admin-login__mark" aria-hidden="true">AI</div>
+          <p class="eyebrow ai-eyebrow">AI Talk organizer access</p>
+          <h1 class="panel-heading">Guest list, please.</h1>
+          <p class="panel-copy">Sign in to see who's coming to The Peer Builders, download the guest list, and keep the room in order.</p>
+
+          <form class="inner-form" id="login-form" novalidate>
+            <div class="field">
+              <label for="admin-password">Admin password</label>
+              <input id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="login-error" required>
+              <p class="field-error" id="login-error" aria-live="polite"></p>
+            </div>
+            <button class="btn btn--ink" id="login-submit" type="submit">
+              <span class="btn__label">Open dashboard</span>
+              <span class="spinner spinner--button" aria-hidden="true" hidden></span>
+            </button>
+            <p class="form-message" id="login-message" role="alert" hidden></p>
+          </form>
+
+          <p class="admin-login__help">This dashboard is password-protected. The password lives in the server's <strong>.env</strong> file. Never share this screen or the guest list outside the organizing team.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-main" id="dashboard" hidden>
+      <div class="admin-hero">
+        <div>
+          <p class="eyebrow ai-eyebrow">GMBA 2026 · AI Talk Series · Dec 14</p>
+          <h1 class="admin-title" id="admin-title" tabindex="-1">AI Talk guest list</h1>
+          <p class="admin-subtitle" id="admin-subtitle">Reading the guest list…</p>
+        </div>
+        <div class="admin-hero__window" id="admin-window">Registration window</div>
+      </div>
+
+      <div class="stat-grid">
+        <article class="stat-card stat-card--pink">
+          <p class="stat-card__label">Seats confirmed</p>
+          <p class="stat-card__value" id="stat-registered">—</p>
+          <p class="stat-card__note" id="stat-capacity-note">of 30 seats</p>
+        </article>
+        <article class="stat-card stat-card--yellow">
+          <p class="stat-card__label">Seats left</p>
+          <p class="stat-card__value" id="stat-remaining">—</p>
+          <p class="stat-card__note">first come, first served</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-card__label">Canceled</p>
+          <p class="stat-card__value" id="stat-canceled">—</p>
+          <p class="stat-card__note">released seats</p>
+        </article>
+        <article class="stat-card stat-card--blue">
+          <p class="stat-card__label">Registration</p>
+          <p class="stat-card__value" id="stat-window">—</p>
+          <p class="stat-card__note" id="stat-window-note">Beijing time</p>
+        </article>
+      </div>
+
+      <div class="admin-panel">
+        <div class="admin-toolbar">
+          <label class="search-field">
+            <span class="sr-only">Search guests</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="admin-search" type="search" placeholder="Search name, email or code" autocomplete="off">
+          </label>
+          <div class="filter-tabs" role="tablist" aria-label="Filter registrations">
+            <button class="filter-tab is-active" type="button" role="tab" aria-selected="true" data-filter="all">All</button>
+            <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="active">Confirmed</button>
+            <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="canceled">Canceled</button>
+          </div>
+          <span class="admin-toolbar__spacer"></span>
+          <button class="btn btn--outline" id="copy-emails" type="button">Copy emails</button>
+          <a class="btn btn--outline" href="/ai-talk/api/admin/export.csv" download>Export CSV</a>
+          <button class="btn" id="refresh-button" type="button">Refresh</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="guest-table">
+            <thead>
+              <tr>
+                <th scope="col">Guest</th>
+                <th scope="col">Code</th>
+                <th scope="col">Status</th>
+                <th scope="col">Check-in</th>
+                <th scope="col">Registered</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="guest-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="admin-empty" id="admin-empty" hidden>
+          <p class="admin-empty__title">No guests here yet.</p>
+          <p class="admin-empty__copy" id="admin-empty-copy">The list will fill up once registration opens.</p>
+        </div>
+      </div>
+
+      <p class="admin-footnote"><strong>Keep this private.</strong> The list includes names and email addresses. Guest data is stored on the persistent volume at <strong>/data/ai-talk.db</strong>; use “Export CSV” for a backup. Canceling a registration immediately frees a seat.</p>
+    </section>
+  </main>
+
+  <dialog id="admin-cancel-dialog" aria-labelledby="admin-cancel-title">
+    <div class="dialog__body">
+      <p class="dialog__eyebrow">Organizer action</p>
+      <h2 class="dialog__title" id="admin-cancel-title">Cancel this RSVP?</h2>
+      <p class="dialog__copy" id="admin-cancel-copy">This will free the guest's seat immediately.</p>
+      <div class="dialog__actions">
+        <button class="btn btn--outline btn--compact" id="admin-cancel-close" type="button">Keep it</button>
+        <button class="btn btn--danger btn--compact" id="admin-cancel-confirm" type="button">Cancel RSVP</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/ai-talk/common.js" defer></script>
+  <script src="/ai-talk/admin.js" defer></script>
+</body>
+</html>

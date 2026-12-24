@@ -19,6 +19,20 @@ const FOLDER = 'assembly-gmba2026';
 const HERE = __dirname;
 const PACKAGE_ROOT = path.join(HERE, '..');
 
+// The standalone package manifest. A deployment may wrap the package in its
+// own root package.json (a different launcher), so the zip always carries this
+// one instead of whatever package.json sits at the wrapper's root.
+const HANDOVER_PACKAGE_JSON = `${JSON.stringify({
+  name: 'assembly-gmba2026',
+  version: '1.0.0',
+  private: true,
+  description: 'Assembly — GMBA 2026 class event hub. Handover package: deploy this folder, the app lives in app/.',
+  main: 'app/server.js',
+  scripts: { start: 'node app/server.js', test: 'npm --prefix app test' },
+  engines: { node: '>=22.13.0' },
+  license: 'UNLICENSED',
+}, null, 2)}\n`;
+
 // Handover layout: README, docs and screenshots beside app/. When only app/
 // was deployed on its own, the package is simply what sits in this folder.
 const packaged = path.resolve(PACKAGE_ROOT, 'app') === path.resolve(HERE)
@@ -52,12 +66,13 @@ function collect(dir, prefix, out) {
 function listFiles() {
   const files = [];
   if (packaged) {
-    for (const name of ['README.md', 'package.json', 'railway.json', '.nvmrc', 'docs', 'screenshots', 'app']) {
+    for (const name of ['README.md', 'railway.json', '.nvmrc', 'docs', 'screenshots', 'app']) {
       const full = path.join(PACKAGE_ROOT, name);
       if (!fs.existsSync(full)) continue;
       if (fs.statSync(full).isDirectory()) collect(full, `${FOLDER}/${name}/`, files);
       else files.push({ name: `${FOLDER}/${name}`, file: full });
     }
+    files.push({ name: `${FOLDER}/package.json`, data: Buffer.from(HANDOVER_PACKAGE_JSON, 'utf8') });
   } else if (path.dirname(HERE) !== HERE && fs.existsSync(path.join(HERE, 'server.js'))) {
     collect(HERE, `${FOLDER}/`, files);
   }
@@ -72,9 +87,10 @@ function dosDateTime(mtime) {
   };
 }
 
-function zipEntry(file, name, offset) {
-  const stat = fs.statSync(file);
-  const raw = fs.readFileSync(file);
+function zipEntry(item, offset) {
+  const { name } = item;
+  const stat = item.file ? fs.statSync(item.file) : { mtime: new Date(), mode: 0o100644 };
+  const raw = item.data || fs.readFileSync(item.file);
   const packed = STORE_EXTENSIONS.has(path.extname(name).toLowerCase())
     ? null : zlib.deflateRawSync(raw, { level: 6 });
   const deflate = Boolean(packed) && packed.length < raw.length;
@@ -117,6 +133,7 @@ function zipEntry(file, name, offset) {
     local: Buffer.concat([local, nameBytes]),
     data,
     central: Buffer.concat([central, nameBytes]),
+    size: raw.length,
   };
 }
 
@@ -130,9 +147,9 @@ function build() {
   const directory = [];
   let offset = 0;
   let total = 0;
-  for (const { name, file } of files) {
-    const entry = zipEntry(file, name, offset);
-    total += fs.statSync(file).size;
+  for (const item of files) {
+    const entry = zipEntry(item, offset);
+    total += entry.size;
     offset += entry.local.length + entry.data.length;
     // Past this point a zip would need zip64; the handover never should.
     if (total > MAX_BYTES || offset > 0xffffffff) {

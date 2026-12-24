@@ -1,0 +1,36 @@
+{
+  "series": {
+    "eyebrow": "TALK OVER LUNCH",
+    "name": "Founder's Table",
+    "tagline": "A lunch series for builders",
+    "issue": "FOUNDER SERIES #01"
+  },
+  "event": {
+    "title": "Founder's Story From Day One to Scale.",
+    "shortTitle": "Founder's Story",
+    "description": "How Maria built her Indonesian startup from scratch — and scaled it to hundreds of employees. Real talk, no slides, over lunch.",
+    "speaker": {
+      "name": "Maria",
+      "role": "FOUNDER · INDONESIA",
+      "photo": "/assets/maria.webp"
+    },
+    "startsAt": "2026-12-09T11:00:00+08:00",
+    "endsAt": "2026-12-09T13:00:00+08:00",
+    "venue": "Tsinghua Campus",
+    "city": "Beijing",
+    "capacity": 10,
+    "timezone": "Asia/Shanghai"
+  },
+  "registration": {
+    "opensAt": "2026-11-29T20:00:00+08:00",
+    "closesAt": "2026-12-07T23:59:59+08:00",
+    "note": "One seat per person. You can edit your name or cancel any time before registration closes."
+  },
+  "perks": [
+    "Have fun",
+    "Get inspired",
+    "Expand your circle",
+    "Find new possibility",
+    "Spark collaborations"
+  ]
+}

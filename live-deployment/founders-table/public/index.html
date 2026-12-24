@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c7def5">
+  <meta name="description" content="Founder's Table — Founder Series #01 with Maria. A small lunch for builders at Tsinghua Campus on December 9. Only 10 seats.">
+  <title>Founder's Table — Founder's Story, From Day One to Scale</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="/" aria-label="Founder's Table — home">
+        <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="1.5 5.5"/>
+          <circle cx="24" cy="24" r="14" fill="#ffd84d" stroke="#111111" stroke-width="2.6"/>
+          <circle cx="19.2" cy="21.5" r="1.8" fill="#111111"/>
+          <circle cx="28.8" cy="21.5" r="1.8" fill="#111111"/>
+          <path d="M18.5 27.2c1.5 2.3 3.3 3.4 5.5 3.4s4-1.1 5.5-3.4" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__copy">
+          <span class="brand__name">Founder's Table</span>
+          <span class="brand__tagline">A lunch series for builders</span>
+        </span>
+      </a>
+
+      <div class="site-header__actions">
+        <div class="seat-pill" id="header-seats" aria-live="polite" aria-label="10 of 10 seats remaining">
+          <span class="seat-pill__dot" aria-hidden="true"></span>
+          <span id="header-seat-text">10 SEATS LEFT</span>
+        </div>
+        <a class="btn btn--small header-rsvp" href="#rsvp">RSVP</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__doodles" aria-hidden="true">
+        <svg class="doodle doodle--sun" viewBox="0 0 120 120">
+          <g stroke="#111111" stroke-width="3" stroke-linecap="round">
+            <path d="M60 8v12M60 100v12M8 60h12M100 60h12M23 23l8.5 8.5M88.5 88.5L97 97M97 23l-8.5 8.5M31.5 88.5L23 97"/>
+          </g>
+          <circle cx="60" cy="60" r="27" fill="#ffd84d" stroke="#111111" stroke-width="3"/>
+          <circle cx="51" cy="56" r="2.3" fill="#111111"/>
+          <circle cx="69" cy="56" r="2.3" fill="#111111"/>
+          <path d="M50 66c3.2 4.2 6.5 6.2 10 6.2s6.8-2 10-6.2" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+
+        <svg class="doodle doodle--cloud-top" viewBox="0 0 180 108">
+          <path d="M43 82c-16 0-28-10-28-24 0-13 10-23 24-24 3-15 16-26 33-26 16 0 29 9 34 23 15 1 26 11 26 25 0 15-12 26-29 26H43Z" fill="#fffdf7" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="104" cy="48" r="2.3" fill="#111111"/>
+          <circle cx="121" cy="48" r="2.3" fill="#111111"/>
+          <path d="M106 57c3 2.5 6 3.8 9 3.8s6-1.3 9-3.8" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+
+        <svg class="doodle doodle--cloud-left" viewBox="0 0 170 96">
+          <path d="M40 76c-15 0-26-9-26-22 0-12 9-21 22-22 3-14 15-24 31-24 15 0 27 8 32 21 14 1 24 10 24 23 0 14-11 24-27 24H40Z" fill="#fffdf7" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+        </svg>
+
+        <svg class="doodle doodle--bubble" viewBox="0 0 160 130">
+          <path d="M12 12h136v82H69l-23 23v-23H12V12Z" fill="#c9f0c4" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M36 39h88M36 57h88M36 75h58" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+
+        <svg class="doodle doodle--bowl" viewBox="0 0 150 110">
+          <path d="M14 47h122c-2 31-23 50-58 50h-7C36 97 16 78 14 47Z" fill="#fffdf7" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M18 47c22 8 39 11 56 11 21 0 39-4 57-11" fill="none" stroke="#f23d7f" stroke-width="7"/>
+          <path d="M21 47c22 6 38 7 54 7 19 0 36-2 53-7" fill="none" stroke="#ffd84d" stroke-width="4"/>
+          <circle cx="57" cy="68" r="2.2" fill="#111111"/>
+          <circle cx="93" cy="68" r="2.2" fill="#111111"/>
+          <path d="M65 76c3.4 3 7 4.5 10.7 4.5 3.8 0 7.3-1.5 10.6-4.5" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M51 24c6-6 9-6 15 0M84 24c6-6 9-6 15 0" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round"/>
+        </svg>
+
+        <svg class="doodle doodle--rocket" viewBox="0 0 120 190">
+          <path d="M60 8c21 20 31 49 31 80 0 24-7 46-21 64H50c-14-18-21-40-21-64C29 57 39 28 60 8Z" fill="#fffdf7" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="60" cy="74" r="16" fill="#fffdf7" stroke="#111111" stroke-width="3"/>
+          <circle cx="60" cy="74" r="7" fill="#111111"/>
+          <path d="M29 99 12 119l18 3M91 99l17 20-18 3" fill="#ffd84d" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M48 152h24l-4 22H52l-4-22Z" fill="#f23d7f" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M55 176c-1 5 0 8 5 11 5-3 6-6 5-11" fill="#ff9f43" stroke="#111111" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>
+
+        <svg class="doodle doodle--star-one" viewBox="0 0 60 60">
+          <path d="m30 4 7.2 16.3 17.8 1.8-13.3 12 3.8 17.5L30 42.5 14.5 51.6l3.8-17.5-13.3-12 17.8-1.8L30 4Z" fill="#ffd84d" stroke="#111111" stroke-width="2.6" stroke-linejoin="round"/>
+        </svg>
+
+        <svg class="doodle doodle--star-two" viewBox="0 0 60 60">
+          <path d="m30 4 7.2 16.3 17.8 1.8-13.3 12 3.8 17.5L30 42.5 14.5 51.6l3.8-17.5-13.3-12 17.8-1.8L30 4Z" fill="#f23d7f" stroke="#111111" stroke-width="2.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="container hero__inner">
+        <div class="kicker">
+          <span class="kicker__dot" aria-hidden="true"></span>
+          <span>Talk over lunch</span>
+          <span class="kicker__sep" aria-hidden="true">·</span>
+          <span>Founder Series #01</span>
+        </div>
+
+        <h1 class="hero__title" id="hero-title">
+          <span>Founder's Story</span>
+          <span>From Day One</span>
+          <span class="hero__title-italic">to Scale.</span>
+        </h1>
+
+        <svg class="title-squiggle" viewBox="0 0 700 26" fill="none" aria-hidden="true">
+          <path d="M4 16C104 4 178 22 278 13 379 4 448 22 544 13 604 8 650 10 696 15" stroke="#f23d7f" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+
+        <p class="hero__lede">
+          How <mark>Maria</mark> built her Indonesian startup from scratch — and scaled it to
+          <mark>hundreds of employees</mark>. Real talk, no slides, over lunch.
+        </p>
+
+        <div class="speaker">
+          <div class="speaker__portrait-wrap">
+            <div class="speaker__portrait">
+              <img src="/assets/maria.webp" alt="Maria, founder from Indonesia" width="132" height="132">
+            </div>
+            <svg class="speaker__star" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="m32 4 7.8 17.6 19.2 1.9-14.4 13 4.1 18.9L32 45.6 15.3 55.4l4.1-18.9-14.4-13 19.2-1.9L32 4Z" fill="#ffd84d" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M32 19v12" stroke="#111111" stroke-width="4.2" stroke-linecap="round"/>
+              <circle cx="32" cy="39" r="2.6" fill="#111111"/>
+            </svg>
+          </div>
+          <p class="speaker__name">Maria</p>
+          <p class="speaker__role">Founder · Indonesia</p>
+        </div>
+
+        <div class="event-card" aria-label="Event details">
+          <div class="event-card__item">
+            <p class="event-card__label">When</p>
+            <p class="event-card__value" id="event-date">Dec 9</p>
+            <p class="event-card__detail" id="event-time">11:00 AM – 1:00 PM</p>
+          </div>
+          <div class="event-card__item">
+            <p class="event-card__label">Where</p>
+            <p class="event-card__value" id="event-venue">Tsinghua Campus</p>
+            <p class="event-card__detail" id="event-city">Beijing</p>
+          </div>
+          <div class="event-card__item">
+            <p class="event-card__label">Seats</p>
+            <p class="event-card__value" id="event-seats">Only 10</p>
+            <p class="event-card__detail">first come, first served</p>
+          </div>
+        </div>
+
+        <ul class="perks" aria-label="What to expect">
+          <li class="perk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 12.5 2.6 2.5L16.5 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Have fun
+          </li>
+          <li class="perk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 5.2 5.6.5-4.3 3.7 1.3 5.5L12 14.8l-4.8 3.1 1.3-5.5-4.3-3.7 5.6-.5L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            Get inspired
+          </li>
+          <li class="perk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.4-3.3 2.2-5 5.5-5s5.1 1.7 5.5 5M16 5.3a3 3 0 0 1 0 5.4M17 14c2.3.5 3.5 2.1 3.7 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Expand your circle
+          </li>
+          <li class="perk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Find new possibility
+          </li>
+          <li class="perk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18 15v6M15 18h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Spark collaborations
+          </li>
+        </ul>
+
+        <div class="hero__cta">
+          <div class="hero__cta-actions">
+            <a class="btn btn--hero" href="#rsvp">
+              <span>Reserve your seat</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn--hero btn--pink" href="/recap">
+              <span>See the recap</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.2-2h6.6l1.2 2h2A2.5 2.5 0 0 1 22 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 4 17.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="13" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </a>
+          </div>
+          <p class="hero__note" id="hero-note">Registration opens tonight at 8:00 PM · 10 seats only</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="virtual-lunch" id="virtual-lunch" aria-labelledby="virtual-lunch-title">
+      <div class="container">
+        <div class="virtual-lunch__card">
+          <div class="virtual-lunch__art" aria-hidden="true"><span>?</span></div>
+          <div class="virtual-lunch__body">
+            <p class="virtual-lunch__badge">Lunch day</p>
+            <h2 class="virtual-lunch__title" id="virtual-lunch-title">At the table?<br>Ask Maria something.</h2>
+            <p class="virtual-lunch__copy">Step into the virtual lunch for a question of your own — different from everyone else's — and swap it up to three times.</p>
+          </div>
+          <div class="virtual-lunch__actions">
+            <a class="btn btn--pink virtual-lunch__button" href="/lunch">
+              <span>Enter virtual lunch</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <p class="virtual-lunch__note">Registered guests · 4-digit password</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rsvp-section" id="rsvp" aria-labelledby="rsvp-section-title">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">The guest list</p>
+          <h2 class="section-title" id="rsvp-section-title">Ten seats. One good conversation.</h2>
+          <p class="section-lede">Keep the table small, keep the talk real. Reserve your seat below — and if plans change, you can edit or cancel until registration closes.</p>
+        </div>
+
+        <div class="rsvp-card-wrap">
+          <article class="rsvp-card" aria-labelledby="rsvp-heading">
+            <div class="rsvp-card__top">
+              <span class="mini-ticket">RSVP</span>
+              <span class="status-pill" id="rsvp-status-pill">Checking…</span>
+            </div>
+
+            <div class="seat-counter">
+              <div class="seat-counter__head">
+                <p class="seat-counter__label" id="seats-claimed">0 of 10 seats claimed</p>
+                <p class="seat-counter__note">first come, first served</p>
+              </div>
+              <div class="seat-meter" id="seat-meter" role="img" aria-label="0 of 10 seats claimed">
+                <span class="seat-meter__seat"></span>
+                <span class="seat-meter__seat"></span>
+                <span class="seat-meter__seat"></span>
+                <span class="seat-meter__seat"></span>
+                <span class="seat-meter__seat"></span>
+                <span class="seat-meter__seat"></span>
+                <span class="seat-meter__seat"></span>
+                <span class="seat-meter__seat"></span>
+                <span class="seat-meter__seat"></span>
+                <span class="seat-meter__seat"></span>
+              </div>
+            </div>
+
+            <div class="rsvp-card__body">
+              <div class="rsvp-loading" id="rsvp-loading">
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Checking the guest list…</span>
+              </div>
+
+              <div id="rsvp-state" hidden>
+                <h3 class="rsvp-heading" id="rsvp-heading">Registration opens soon.</h3>
+                <p class="rsvp-description" id="rsvp-description"></p>
+
+                <div class="countdown-block" id="countdown-block" hidden>
+                  <p class="countdown-label" id="countdown-label">Registration opens in</p>
+                  <div class="countdown" id="countdown" aria-live="off">
+                    <div class="countdown__unit"><span class="countdown__value" data-unit="days">00</span><span class="countdown__label">days</span></div>
+                    <div class="countdown__unit"><span class="countdown__value" data-unit="hours">00</span><span class="countdown__label">hrs</span></div>
+                    <div class="countdown__unit"><span class="countdown__value" data-unit="minutes">00</span><span class="countdown__label">min</span></div>
+                    <div class="countdown__unit"><span class="countdown__value" data-unit="seconds">00</span><span class="countdown__label">sec</span></div>
+                  </div>
+                  <p class="countdown-timezone">All times are Beijing time (GMT+8).</p>
+                </div>
+
+                <div class="state-actions" id="state-actions" hidden>
+                  <a class="btn btn--ink" href="/api/calendar.ics">Save the date</a>
+                  <a class="text-link" href="/manage">Already have a seat? Find my RSVP <span aria-hidden="true">→</span></a>
+                </div>
+
+                <form class="rsvp-form" id="rsvp-form" novalidate hidden>
+                  <div class="field">
+                    <label for="rsvp-name">Full name</label>
+                    <input id="rsvp-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="e.g. Maria Tan" aria-describedby="rsvp-name-error" required>
+                    <p class="field-error" id="rsvp-name-error" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label for="rsvp-email">Email address</label>
+                    <input id="rsvp-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="you@example.com" aria-describedby="rsvp-email-error rsvp-email-note" required>
+                    <p class="field-error" id="rsvp-email-error" aria-live="polite"></p>
+                    <p class="field-hint" id="rsvp-email-note">This is how you'll find and manage your RSVP later.</p>
+                  </div>
+                  <button class="btn btn--submit" id="rsvp-submit" type="submit">
+                    <span class="btn__label">Reserve my seat</span>
+                    <span class="spinner spinner--button" aria-hidden="true" hidden></span>
+                  </button>
+                  <p class="form-error" id="rsvp-form-error" role="alert" hidden></p>
+                  <p class="form-note">One RSVP per email. You can change your name or cancel any time until <strong>Dec 7, 11:59 PM</strong>.</p>
+                </form>
+
+                <div class="confirmation" id="confirmation" hidden aria-live="polite">
+                  <div class="confirmation__stamp">Seat confirmed</div>
+                  <h3 class="confirmation__title" id="confirmation-title">You're in.</h3>
+                  <p class="confirmation__copy">We saved your seat at the table. Bring your appetite for a good story.</p>
+
+                  <div class="ticket">
+                    <div class="ticket__main">
+                      <p class="ticket__label">Founder Series #01</p>
+                      <p class="ticket__title">Founder's Story<br>From Day One to Scale.</p>
+                      <p class="ticket__detail">Dec 9 · 11:00 AM – 1:00 PM<br>Tsinghua Campus · Beijing</p>
+                    </div>
+                    <div class="ticket__stub">
+                      <div>
+                        <span class="ticket__meta-label">Guest</span>
+                        <strong class="ticket__guest" id="confirmation-name">—</strong>
+                      </div>
+                      <div>
+                        <span class="ticket__meta-label">Code</span>
+                        <strong class="ticket__code" id="confirmation-code">—</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="confirmation__actions">
+                    <a class="btn btn--ink btn--compact" href="/api/calendar.ics">Add to calendar</a>
+                    <button class="btn btn--outline btn--compact" id="copy-manage-link" type="button">Copy manage link</button>
+                  </div>
+                  <a class="text-link confirmation__manage" id="confirmation-manage" href="/manage">Manage my RSVP <span aria-hidden="true">→</span></a>
+                  <p class="confirmation__note">Keep your manage link private — it's how you edit your name or release your seat.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rsvp-card__footer">
+              <span><span class="footer-dot" aria-hidden="true"></span>One seat per person</span>
+              <a href="/manage">Find my RSVP <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="good-to-know" aria-labelledby="good-to-know-title">
+      <div class="container">
+        <div class="good-to-know__head">
+          <p class="eyebrow">Good to know</p>
+          <h2 class="section-title section-title--left" id="good-to-know-title">Small table.<br>Big stories.</h2>
+        </div>
+        <div class="rule-grid">
+          <article class="rule-card">
+            <span class="rule-card__number">01</span>
+            <h3>Ten seats only</h3>
+            <p>The room stays small on purpose. Every seat is a conversation, not an audience.</p>
+          </article>
+          <article class="rule-card">
+            <span class="rule-card__number">02</span>
+            <h3>Yours until Dec 7</h3>
+            <p>Plans changed? Edit your name or release your seat any time before registration closes.</p>
+          </article>
+          <article class="rule-card rule-card--pink">
+            <span class="rule-card__number">03</span>
+            <h3>No slides. No pitch.</h3>
+            <p>Just a founder's story from day one to scale — and lunch with people who get it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote-band" aria-label="Event ethos">
+      <div class="container quote-band__inner">
+        <span class="quote-band__mark" aria-hidden="true">“</span>
+        <p>Real talk, no slides,<br><em>over lunch.</em></p>
+        <span class="quote-band__mark quote-band__mark--end" aria-hidden="true">”</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__brand">
+        <svg class="brand__mark brand__mark--footer" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" fill="none" stroke="#fffdf7" stroke-width="1.5" stroke-dasharray="1.5 5.5"/>
+          <circle cx="24" cy="24" r="14" fill="#ffd84d" stroke="#111111" stroke-width="2.6"/>
+          <circle cx="19.2" cy="21.5" r="1.8" fill="#111111"/>
+          <circle cx="28.8" cy="21.5" r="1.8" fill="#111111"/>
+          <path d="M18.5 27.2c1.5 2.3 3.3 3.4 5.5 3.4s4-1.1 5.5-3.4" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <p class="site-footer__name">Founder's Table</p>
+          <p class="site-footer__meta">Tsinghua · Lunch & real talk</p>
+        </div>
+      </div>
+      <div class="site-footer__links">
+        <a href="#rsvp">RSVP</a>
+        <a href="/recap">Recap</a>
+        <a href="/lunch">Virtual lunch</a>
+        <a href="/manage">Manage my RSVP</a>
+        <a href="/admin" rel="nofollow">Organizer access</a>
+      </div>
+      <p class="site-footer__fine">© 2026 Founder's Table. Made for builders.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/common.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

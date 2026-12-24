@@ -148,6 +148,13 @@ test('organizer downloads a valid zip of the app and guides, without runtime dat
     assert.ok(!name.endsWith('.DS_Store'), `${name}: no .DS_Store`);
   }
 
+  // The manifest is always the standalone package one, even when a deployment
+  // wraps the package in a launcher with its own root package.json.
+  const manifest = JSON.parse(entries.get('assembly-gmba2026/package.json').content.toString('utf8'));
+  assert.equal(manifest.name, 'assembly-gmba2026');
+  assert.equal(manifest.scripts.start, 'node app/server.js');
+  assert.equal(manifest.scripts.test, 'npm --prefix app test');
+
   // Content matches the source tree byte for byte, with portable file modes.
   const pkgOnDisk = fs.readFileSync(path.join(ROOT, 'public', 'index.html'));
   assert.deepEqual(entries.get('assembly-gmba2026/app/public/index.html').content, pkgOnDisk);

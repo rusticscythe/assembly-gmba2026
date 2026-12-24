@@ -1,0 +1,14 @@
+{
+  "name": "assembly-live-bundle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live Railway bundle for the founders-table service: Assembly (main site) + Founder's Table v1 (/founders-table) + AI Talk (/ai-talk), sharing one persistent volume.",
+  "main": "live-server.js",
+  "scripts": {
+    "start": "node live-server.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "UNLICENSED"
+}

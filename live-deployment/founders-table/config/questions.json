@@ -1,0 +1,77 @@
+[
+  {
+    "id": "garage-moment",
+    "category": "Day one",
+    "text": "The poster says “From Day One.” Take us back to that very first day. What was the specific problem you saw in Indonesia that made you say, “I have to build a company to fix this”?"
+  },
+  {
+    "id": "first-hire",
+    "category": "Day one",
+    "text": "Who was the first person you hired, and why did you choose them? Was it a friend, a stranger, or someone with specific skills?"
+  },
+  {
+    "id": "first-office",
+    "category": "Day one",
+    "text": "Since we promised “no slides” today, can you describe your very first office or workspace? Was it a coffee shop, a bedroom, or a proper office?"
+  },
+  {
+    "id": "tipping-point",
+    "category": "Scaling",
+    "text": "There’s a big difference between a team of 5 and a team of 100. At what point did you realize, “Okay, we aren’t a small startup anymore, we are a real company”? What triggered that shift?"
+  },
+  {
+    "id": "letting-go",
+    "category": "Scaling",
+    "text": "As a founder, you probably did everything in the beginning. What was the hardest task for you to delegate as you scaled to hundreds of employees?"
+  },
+  {
+    "id": "culture-shock",
+    "category": "Scaling",
+    "text": "How do you keep the “startup spirit” alive when you have hundreds of people? Did the culture change as you grew?"
+  },
+  {
+    "id": "growing-pains",
+    "category": "Scaling",
+    "text": "Scaling usually breaks things. What is one process or system that completely broke when you grew too fast, and how did you fix it?"
+  },
+  {
+    "id": "near-death",
+    "category": "Real talk",
+    "text": "Every founder has a moment where they think it’s over. Can you share a “dark night of the soul” moment where you thought the company might fail?"
+  },
+  {
+    "id": "one-decision",
+    "category": "Real talk",
+    "text": "If you could go back to Year 1 and change one major decision you made, what would it be?"
+  },
+  {
+    "id": "bad-hire",
+    "category": "Real talk",
+    "text": "Scaling to hundreds of employees means you’ve hired a lot of people. What’s your biggest lesson learned from a “bad hire”?"
+  },
+  {
+    "id": "market-nuances",
+    "category": "Indonesia vs. the world",
+    "text": "For the audience here in Beijing, the Chinese tech ecosystem is very fast-paced. How is building a startup in Indonesia different? What are the unique challenges of the Indonesian market?"
+  },
+  {
+    "id": "talent",
+    "category": "Indonesia vs. the world",
+    "text": "How did you find the talent to scale to hundreds of employees in Indonesia? Was it hard to find the right people?"
+  },
+  {
+    "id": "founder-mindset",
+    "category": "Closing",
+    "text": "What is the one personal habit or mindset shift that helped you survive the journey from Day One to Scale?"
+  },
+  {
+    "id": "unpopular-advice",
+    "category": "Closing",
+    "text": "Looking around this table, we have builders and future founders. What is the one piece of “unpopular advice” you would give them about starting a company?"
+  },
+  {
+    "id": "whats-next",
+    "category": "Closing",
+    "text": "You’ve scaled to hundreds of employees. What is the next mountain you are trying to climb?"
+  }
+]

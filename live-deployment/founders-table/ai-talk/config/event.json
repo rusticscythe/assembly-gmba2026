@@ -1,0 +1,76 @@
+{
+  "series": {
+    "eyebrow": "GUEST TALK · 嘉宾对话",
+    "name": "GMBA 2026 · AI Talk Series",
+    "tagline": "Tsinghua SEM · Global MBA",
+    "issue": "AI TALK SERIES"
+  },
+  "event": {
+    "title": "The Peer Builders",
+    "shortTitle": "The Peer Builders",
+    "description": "An intimate, casual chat with 4 student founders sharing their products, personal AI techniques, and a few surprises.",
+    "startsAt": "2026-12-14T14:00:00+08:00",
+    "endsAt": "2026-12-14T16:00:00+08:00",
+    "venue": "Room B253, Lihua Building",
+    "city": "Tsinghua SEM Campus, Beijing",
+    "capacity": 30,
+    "timezone": "Asia/Shanghai",
+    "guests": [
+      {
+        "id": "frank",
+        "name": "Frank Zelin Gao",
+        "role": "Founder, QLab · AI Founder & Influencer",
+        "company": "QLab",
+        "bio": "Digital immortality through Personal AI Models and AI Digital Twins, alongside integrated ecosystem services for AI companies expanding into global markets.",
+        "photo": "/ai-talk/assets/frank-gao.jpg",
+        "revealed": true
+      },
+      {
+        "id": "maggie",
+        "name": "Maggie Min Pan",
+        "nameZh": "潘敏",
+        "role": "Former U.S. Country Manager & Global GTM Senior Director, iFLYTEK · Humanoid robotics founder",
+        "company": "Humanoid educational robotics · U.S.",
+        "bio": "Former U.S. Country Manager and Global GTM Senior Director for AI hardware at iFLYTEK. Currently building a humanoid educational robot startup in the U.S.",
+        "photo": "/ai-talk/assets/maggie-pan.jpg",
+        "revealed": true
+      },
+      {
+        "id": "jeffrey",
+        "name": "Jeffrey",
+        "role": "Class President · FP&A",
+        "company": "GMBA 2026",
+        "bio": "FP&A is where the numbers become decisions — connecting consolidation and reporting, resource allocation, and analytics across the business.",
+        "photo": "/ai-talk/assets/jeffrey-bubble.jpg",
+        "revealed": true
+      },
+      {
+        "id": "marcelo",
+        "name": "Marcelo",
+        "role": "Classmate · AI agent tinkerer",
+        "company": "GMBA 2026",
+        "bio": "Playing with basic AI and agents to survive at Tsinghua.",
+        "photo": "/ai-talk/assets/marcelo-red.jpg",
+        "tags": [
+          "AI Agents",
+          "Tsinghua Survival",
+          "Workflow Experiments"
+        ],
+        "revealed": false,
+        "revealAt": "2026-12-11T15:00:00+08:00"
+      }
+    ]
+  },
+  "registration": {
+    "opensAt": "2026-12-10T00:00:00+08:00",
+    "closesAt": "2026-12-14T13:59:59+08:00",
+    "note": "One seat per person. You can edit your name or cancel any time before registration closes on Dec 14 at 1:59 PM."
+  },
+  "perks": [
+    "4 student founders",
+    "Product show & tell",
+    "Personal AI techniques",
+    "Snacks & drinks",
+    "Open Q&A"
+  ]
+}
