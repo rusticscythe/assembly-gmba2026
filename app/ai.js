@@ -302,6 +302,27 @@ function localEvening({ event, notes }) {
   const keys = extractKeywords(block, 3).map((key) => key.toLowerCase());
   const a = keys[0] || 'the room';
   const short = String(notes || event.description || '').replace(/\s+/g, ' ').trim();
+  const yearWord = /new[\s-]?year/i.test(`${event.title || ''} ${event.description || ''} ${event.heroLine || ''}`);
+  const meal = yearWord || /dinner|lunch|supper|breakfast|meal|banquet|feast|hotpot/i.test(`${event.title || ''} ${event.description || ''} ${event.kind || ''}`);
+  if (kind === 'gathering' && meal) {
+    const venue = event.venue ? event.venue : 'a good meal';
+    const beats = yearWord ? [
+      { title: 'A seat saved for you', body: `No head of the table, no seating chart — just ${venue}, and the people beside you.` },
+      { title: 'A toast to the year', body: 'A few words before dinner — then the food and conversation take over.' },
+      { title: 'The part after', body: 'Seconds, introductions, and the plans for the year ahead you did not expect to make.' },
+    ] : [
+      { title: 'A seat at the table', body: `No head of the table, no seating chart — just ${venue}, and the people beside you.` },
+      { title: 'A short toast', body: 'A few words to open the meal — then the food and conversation take over.' },
+      { title: 'The part after', body: 'Seconds, introductions, and the conversation you did not expect to have.' },
+    ];
+    return {
+      heading: 'A table, not a stage.',
+      beats,
+      model: 'simulated',
+      tokensIn: Math.ceil((block.length + 500) / 4),
+      tokensOut: 240,
+    };
+  }
   const headings = {
     talk: 'A conversation, not a lecture.',
     lunch: 'A table, not a panel.',
