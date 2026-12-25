@@ -72,6 +72,10 @@ The event is live immediately. From **Overview**, use **Copy link** to share it.
 
 **Studio → Settings**. Change title, description, external link, cover image URL, capacity, start/end dates, RSVP opens/closes, room, theme, status (draft / published / archived) or **Visibility** (Class only or public). Click **Save changes**. Changes are live when you save.
 
+**Past events are locked.** Once an event has finished, its details, dates, status, visibility and guest list are read-only in Studio (the guest list still exports). Only the recap can still be edited and published — that is the place for anything that happened after the event.
+
+Sample events have a **Kind of event** setting: choose **Sample event** to label the event and its guests as sample and keep them out of the public guest count.
+
 ### Archiving vs deleting
 
 - **Archive** — **Settings → Status → Archived** (or the Archive button in the Danger zone) takes an event out of the public list but keeps the guest records and the recap. The event stays visible in **Studio → Events** marked Archived, and can be set back to Published at any time.
@@ -99,8 +103,10 @@ Do not put the Studio link or the passcode in the class group.
 - **Search** by name, email or ticket code.
 - **Filters:** All, Confirmed, Waitlist, Checked in, Released.
 - **Check in / undo:** the button on each confirmed guest.
+- **Remove:** permanently deletes that guest record and their ticket/manage link (asks to confirm).
 - **Send link:** creates a **new private manage link** for that guest and copies it to your clipboard. Their old link stops working. Send the copied link to the guest (WeChat etc.) if they lost their ticket.
 - **Export CSV:** downloads every guest record for this event. Open it in Excel/Sheets. Do this after each event.
+- **Sample events:** an event marked as **Sample** in Settings shows a Sample tag on its guests and is left out of the public guest count. Sample events keep their guests separate — nothing is shared with real events.
 
 ### Statuses
 

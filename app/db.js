@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS events (
   questions_json TEXT NOT NULL DEFAULT '[]',
   legacy_id TEXT,
   is_private INTEGER NOT NULL DEFAULT 0,
+  is_sample INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -141,6 +142,9 @@ if (!eventColumns.includes('is_private')) {
 }
 if (!eventColumns.includes('external_url')) {
   db.exec('ALTER TABLE events ADD COLUMN external_url TEXT');
+}
+if (!eventColumns.includes('is_sample')) {
+  db.exec('ALTER TABLE events ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0');
 }
 
 const nowIso = () => new Date().toISOString();
@@ -269,6 +273,7 @@ function serializeEvent(row, opts = {}) {
     seatsLeft: Math.max(0, row.capacity - counts.seats),
     recap: recap || null,
     isPrivate: Boolean(row.is_private),
+    isSample: Boolean(row.is_sample),
     ...(opts.includePrivate ? { legacyId: row.legacy_id, orgId: row.org_id } : {}),
   };
 }
@@ -306,8 +311,8 @@ function createEvent(input, orgId) {
     INSERT INTO events (id, org_id, slug, title, subtitle, description, kind, series, edition,
       starts_at, ends_at, timezone, venue, city, capacity, status, rsvp_open_at, rsvp_close_at,
       rsvp_mode, theme, hero_line, cover_url, external_url, speaker_name, speaker_role, speaker_bio,
-      speaker_photo, questions_json, is_private, created_at, updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      speaker_photo, questions_json, is_private, is_sample, created_at, updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `).run(
     eventId, orgId, slug, title,
     String(input.subtitle || '').slice(0, 200) || null,
@@ -329,7 +334,7 @@ function createEvent(input, orgId) {
     String(input.speakerRole || '').slice(0, 120) || null,
     String(input.speakerBio || '').slice(0, 800) || null,
     String(input.speakerPhoto || '').slice(0, 300) || null,
-    JSON.stringify(questions), input.isPrivate ? 1 : 0, nowIso(), nowIso(),
+    JSON.stringify(questions), input.isPrivate ? 1 : 0, input.isSample ? 1 : 0, nowIso(), nowIso(),
   );
   logActivity(eventId, 'event.created', { title, slug });
   return getEventById(eventId, { includePrivate: true });
@@ -372,6 +377,11 @@ function promoteWaitlist(eventId) {
   db.prepare("UPDATE guests SET status = 'confirmed', updated_at = ? WHERE id = ?").run(nowIso(), next.id);
   logActivity(eventId, 'waitlist.promoted', { guestId: next.id, email: next.email });
   return next;
+}
+
+// Permanently removes one guest record (seat, ticket code, manage link).
+function deleteGuest(guestId) {
+  db.prepare('DELETE FROM guests WHERE id = ?').run(guestId);
 }
 
 // Permanently removes an event with its guests, recap (FK cascade) and
@@ -434,6 +444,7 @@ module.exports = {
   findGuestByToken,
   serializeGuest,
   promoteWaitlist,
+  deleteGuest,
   deleteEvent,
   EVENT_STATE,
 };

@@ -207,7 +207,7 @@ cd app
 npm test
 ```
 
-They start three isolated servers on temporary databases and check 20 behaviours (RSVP lifecycle, capacity, waitlist, recap, migration, organizer gate, private events, manage-link rotation, external-link events and editable dates, permanent event deletion, handover zip contents and organizer-only access, malformed-URL resilience).
+They start three isolated servers on temporary databases and check 22 behaviours (RSVP lifecycle, capacity, waitlist, recap, migration, organizer gate, private events, manage-link rotation, external-link events and editable dates, permanent event deletion, guest removal and sample-event flag, past-event locking, handover zip contents and organizer-only access, malformed-URL resilience).
 
 ---
 

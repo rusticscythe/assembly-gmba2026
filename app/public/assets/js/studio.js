@@ -420,6 +420,11 @@ function renderEvents() {
       priv.style.marginLeft = '5px';
       st.appendChild(priv);
     }
+    if (ev.isSample) {
+      const sample = chip('Sample', 'chip--muted');
+      sample.style.marginLeft = '5px';
+      st.appendChild(sample);
+    }
     tr.appendChild(st);
     tr.appendChild(h('td', 'mono-cell', `${ev.counts.confirmed} / ${ev.capacity}${ev.counts.waitlisted ? ` +${ev.counts.waitlisted}w` : ''}`));
     const recapTd = h('td');
@@ -463,10 +468,16 @@ function renderEvents() {
 
 function renderGuests() {
   const e = state.event;
-  view.appendChild(headBlock('Guest list', 'Who is in the room.', `${e.counts.confirmed} confirmed · ${e.counts.waitlisted} waitlisted · ${e.counts.canceled} released`, [
-    linkButton('Export CSV ↓', `/api/studio/events/${e.slug}/export.csv`),
-    actionButton('Open door →', () => navigate('door'), 'btn btn--small'),
-  ]));
+  const locked = e.state === 'past';
+  const guestActions = [linkButton('Export CSV ↓', `/api/studio/events/${e.slug}/export.csv`)];
+  if (!locked) guestActions.push(actionButton('Open door →', () => navigate('door'), 'btn btn--small'));
+  view.appendChild(headBlock('Guest list', 'Who is in the room.', `${e.counts.confirmed} confirmed · ${e.counts.waitlisted} waitlisted · ${e.counts.canceled} released`, guestActions));
+  if (locked) {
+    const readOnly = h('p', 'micro', 'Past event — the guest list is read-only. You can still edit the recap.');
+    readOnly.style.marginBottom = '10px';
+    readOnly.style.color = 'var(--gold)';
+    view.appendChild(readOnly);
+  }
 
   const toolbar = h('div', 'toolbar');
   const search = h('div', 'search');
@@ -528,7 +539,13 @@ function renderGuests() {
       const tr = h('tr');
       const name = h('td');
       const cell = h('div', 'cell-name');
-      cell.appendChild(h('strong', null, g.name));
+      const guestName = h('strong', null, g.name);
+      if (e.isSample) {
+        const sampleTag = chip('Sample', 'chip--muted');
+        sampleTag.style.marginLeft = '6px';
+        guestName.appendChild(sampleTag);
+      }
+      cell.appendChild(guestName);
       cell.appendChild(h('span', null, g.email)).style.textTransform = 'none';
       name.appendChild(cell);
       tr.appendChild(name);
@@ -538,21 +555,42 @@ function renderGuests() {
       tr.appendChild(status);
       tr.appendChild(h('td', 'mono-cell', formatDate(g.createdAt, e)));
       const door = h('td', 'cell-actions');
-      if (g.status === 'confirmed') {
-        const btn = h('button', `row-btn ${g.checkedInAt ? 'row-btn--on' : ''}`, g.checkedInAt ? 'Checked in ✓' : 'Check in');
-        btn.type = 'button';
-        btn.addEventListener('click', () => toggleCheckin(g, btn));
-        door.appendChild(btn);
+      if (locked) {
+        door.appendChild(h('span', 'micro', 'Read-only'));
+      } else {
+        if (g.status === 'confirmed') {
+          const btn = h('button', `row-btn ${g.checkedInAt ? 'row-btn--on' : ''}`, g.checkedInAt ? 'Checked in ✓' : 'Check in');
+          btn.type = 'button';
+          btn.addEventListener('click', () => toggleCheckin(g, btn));
+          door.appendChild(btn);
+        }
+        if (g.status !== 'canceled') {
+          const linkBtn = h('button', 'row-btn', 'Send link');
+          linkBtn.type = 'button';
+          linkBtn.title = 'Create a new private manage link for this guest and copy it';
+          linkBtn.style.marginLeft = '5px';
+          linkBtn.addEventListener('click', () => issueGuestLink(g, linkBtn));
+          door.appendChild(linkBtn);
+        }
+        if (g.status === 'canceled') door.appendChild(h('span', 'micro', '—'));
+        const removeBtn = h('button', 'row-btn row-btn--danger', 'Remove');
+        removeBtn.type = 'button';
+        removeBtn.title = 'Permanently remove this guest';
+        removeBtn.style.marginLeft = '5px';
+        removeBtn.addEventListener('click', async () => {
+          if (!confirm(`Remove ${g.name} from ${e.title} permanently? Their seat, ticket and private manage link will stop working.`)) return;
+          removeBtn.disabled = true;
+          try {
+            await fetchJSON(`/api/studio/guests/${g.id}`, { method: 'DELETE' });
+            toast(`${g.name} removed.`);
+            await loadEvent(state.slug);
+          } catch (err) {
+            toast(err.message);
+            removeBtn.disabled = false;
+          }
+        });
+        door.appendChild(removeBtn);
       }
-      if (g.status !== 'canceled') {
-        const linkBtn = h('button', 'row-btn', 'Send link');
-        linkBtn.type = 'button';
-        linkBtn.title = 'Create a new private manage link for this guest and copy it';
-        linkBtn.style.marginLeft = '5px';
-        linkBtn.addEventListener('click', () => issueGuestLink(g, linkBtn));
-        door.appendChild(linkBtn);
-      }
-      if (g.status === 'canceled') door.appendChild(h('span', 'micro', '—'));
       tr.appendChild(door);
       tbody.appendChild(tr);
     });
@@ -599,6 +637,12 @@ async function toggleCheckin(guest, btn) {
 
 function renderDoor() {
   const e = state.event;
+  if (e.state === 'past') {
+    view.appendChild(headBlock('The door', 'This event has finished.', 'The guest list is read-only for past events. You can still edit the recap.', [
+      linkButton('Export door list ↓', `/api/studio/events/${e.slug}/export.csv`),
+    ]));
+    return;
+  }
   const checked = e.counts.checked_in;
   const pct = e.counts.confirmed ? Math.round((checked / e.counts.confirmed) * 100) : 0;
 
@@ -1062,7 +1106,12 @@ function renderImport() {
 
 function renderSettings() {
   const e = state.event;
-  view.appendChild(headBlock('Settings', 'The room, editable.', 'Change the page, the capacity or the registration window. Changes are live the moment you save.'));
+  const locked = e.state === 'past';
+  view.appendChild(headBlock(
+    'Settings',
+    locked ? 'Past event — locked.' : 'The room, editable.',
+    locked ? 'This event has finished. Its details are locked; you can still edit the recap in Ada recap.' : 'Change the page, the capacity or the registration window. Changes are live the moment you save.',
+  ));
 
   const grid = h('div', 'settings-grid');
   const formPanel = panel('Event details', h('span', 'micro', e.slug));
@@ -1084,6 +1133,7 @@ function renderSettings() {
     ['RSVP closes', 'datetime-local', 'rsvp_close_at', toLocalInput(e.rsvpCloseAt, e.timezone), 'half'],
     ['Status', 'select', 'status', e.status, 'half', ['draft', 'published', 'archived']],
     ['Visibility', 'select', 'is_private', e.isPrivate ? '1' : '0', 'half', ['0', '1']],
+    ['Kind of event', 'select', 'is_sample', e.isSample ? '1' : '0', 'half', ['0', '1']],
   ];
   const inputs = {};
   fields.forEach(([label, type, name, value, span, options]) => {
@@ -1098,6 +1148,7 @@ function renderSettings() {
       options.forEach((opt) => {
         let label = opt;
         if (name === 'is_private') label = opt === '1' ? 'Class only (private)' : 'Public on the class hub';
+        if (name === 'is_sample') label = opt === '1' ? 'Sample event — demo guests, excluded from stats' : 'Real event';
         const o = h('option', null, label);
         o.value = opt;
         if (String(opt) === String(value)) o.selected = true;
@@ -1114,15 +1165,18 @@ function renderSettings() {
     field.appendChild(input);
     form.appendChild(field);
     inputs[name] = input;
+    if (locked) input.disabled = true;
   });
 
   const error = h('p', 'field__error');
   form.appendChild(error);
-  const save = h('button', 'btn btn--small', 'Save changes');
+  const save = h('button', 'btn btn--small', locked ? 'Locked — past event' : 'Save changes');
   save.type = 'submit';
+  if (locked) save.disabled = true;
   form.appendChild(save);
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    if (locked) return;
     error.textContent = '';
     save.disabled = true;
     try {
@@ -1130,7 +1184,7 @@ function renderSettings() {
       Object.entries(inputs).forEach(([name, input]) => {
         let value = input.value;
         if (name === 'capacity') value = Number(value);
-        if (name === 'is_private') value = value === '1' ? 1 : 0;
+        if (name === 'is_private' || name === 'is_sample') value = value === '1' ? 1 : 0;
         if (name === 'rsvp_open_at' || name === 'rsvp_close_at' || name === 'starts_at' || name === 'ends_at') {
           value = value ? new Date(value).toISOString() : null;
         }
@@ -1175,15 +1229,17 @@ function renderSettings() {
   const danger = panel('Danger zone', h('span', 'micro', 'careful'));
   danger.wrap.classList.add('danger-zone');
   danger.body.appendChild(h('p', null, 'Archiving hides the event from public lists but keeps guest records and the recap. Deleting is permanent: the event, its guests, tickets, recap and activity are removed. Export the guest CSV first.'));
-  danger.body.appendChild(actionButton('Archive event', async () => {
-    if (!confirm('Archive this event? The public page will stop appearing in listings.')) return;
-    try {
-      await fetchJSON(`/api/studio/events/${e.slug}`, { method: 'PATCH', body: JSON.stringify({ status: 'archived' }) });
-      toast('Event archived.');
-      await loadEvents();
-      await loadEvent(e.slug);
-    } catch (err) { toast(err.message); }
-  }));
+  if (!locked) {
+    danger.body.appendChild(actionButton('Archive event', async () => {
+      if (!confirm('Archive this event? The public page will stop appearing in listings.')) return;
+      try {
+        await fetchJSON(`/api/studio/events/${e.slug}`, { method: 'PATCH', body: JSON.stringify({ status: 'archived' }) });
+        toast('Event archived.');
+        await loadEvents();
+        await loadEvent(e.slug);
+      } catch (err) { toast(err.message); }
+    }));
+  }
   danger.body.appendChild(actionButton('Delete event permanently', async () => {
     if (!confirm(`Delete "${e.title}" permanently? Its guests, tickets, recap and activity will be removed. This cannot be undone.`)) return;
     try {

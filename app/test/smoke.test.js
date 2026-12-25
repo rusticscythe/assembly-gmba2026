@@ -263,6 +263,76 @@ test('organizer can permanently delete an event with its guests and recap', asyn
   assert.equal(again.res.status, 404);
 });
 
+test('organizer can remove a guest and mark an event as a sample', async () => {
+  const before = await api('/api/public/stats');
+  const flagged = await api('/api/studio/events/robotics-demo-night', {
+    method: 'PATCH',
+    body: JSON.stringify({ is_sample: 1 }),
+  });
+  assert.equal(flagged.res.status, 200);
+  assert.equal(flagged.body.event.isSample, true);
+  const after = await api('/api/public/stats');
+  assert.equal(after.body.guests, before.body.guests - 8, 'sample guests are excluded from the public guest count');
+
+  const list = await api('/api/studio/events/founder-series-02');
+  const guest = list.body.guests[0];
+  const anon = await fetch(`${BASE}/api/studio/guests/${guest.id}`, { method: 'DELETE' });
+  assert.equal(anon.status, 401);
+  const removed = await api(`/api/studio/guests/${guest.id}`, { method: 'DELETE' });
+  assert.equal(removed.res.status, 200);
+  const remaining = await api('/api/studio/events/founder-series-02');
+  assert.ok(!remaining.body.guests.some((g) => g.id === guest.id));
+});
+
+test('past events lock details and guest edits while the recap stays available', async () => {
+  const created = await api('/api/studio/events', {
+    method: 'POST',
+    body: JSON.stringify({
+      title: `Past Lock ${Date.now()}`,
+      startsAt: '2027-08-01T18:30:00+08:00',
+      endsAt: '2027-08-01T21:00:00+08:00',
+      capacity: 10,
+    }),
+  });
+  assert.equal(created.res.status, 201);
+  const slug = created.body.event.slug;
+  const rsvp = await api(`/api/events/${slug}/rsvp`, {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Past Guest', email: 'past-guest@example.com' }),
+  });
+  assert.equal(rsvp.res.status, 201);
+  const guestId = rsvp.body.guest.id;
+
+  // Moving the event into the past is allowed while it is still upcoming.
+  const past = await api(`/api/studio/events/${slug}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ starts_at: '2020-01-01T10:00:00.000Z', ends_at: '2020-01-01T12:00:00.000Z' }),
+  });
+  assert.equal(past.res.status, 200);
+  assert.equal(past.body.event.state, 'past');
+
+  const edit = await api(`/api/studio/events/${slug}`, { method: 'PATCH', body: JSON.stringify({ title: 'Changed' }) });
+  assert.equal(edit.res.status, 409);
+  assert.equal(edit.body.error, 'past_event_locked');
+
+  const removeGuest = await api(`/api/studio/guests/${guestId}`, { method: 'DELETE' });
+  assert.equal(removeGuest.res.status, 409);
+  assert.equal(removeGuest.body.error, 'past_event_locked');
+
+  const renameGuest = await api(`/api/studio/guests/${guestId}`, { method: 'PATCH', body: JSON.stringify({ name: 'Renamed' }) });
+  assert.equal(renameGuest.res.status, 409);
+
+  const checkin = await api(`/api/studio/guests/${guestId}/checkin`, { method: 'POST', body: JSON.stringify({ checkedIn: true }) });
+  assert.equal(checkin.res.status, 409);
+
+  const manage = await api(`/api/studio/events/${slug}/guests/${guestId}/manage-link`, { method: 'POST' });
+  assert.equal(manage.res.status, 409);
+
+  // Recap routes are not locked (404 here only because no recap exists yet).
+  const recap = await api(`/api/studio/events/${slug}/recap/unpublish`, { method: 'POST' });
+  assert.equal(recap.res.status, 404);
+});
+
 test('CSV export is well formed', async () => {
   const res = await fetch(BASE + '/api/studio/events/founder-series-01/export.csv', { headers: { cookie: organizerCookie } });
   assert.equal(res.status, 200);

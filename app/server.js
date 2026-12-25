@@ -13,7 +13,7 @@ const crypto = require('node:crypto');
 const {
   db, DB_PATH, nowIso, id, token, hashToken, ticketCode, logActivity,
   getEventBySlug, getEventById, listEvents, createEvent, findGuestByToken,
-  serializeGuest, promoteWaitlist, deleteEvent, createSession, getSession, deleteSession,
+  serializeGuest, promoteWaitlist, deleteGuest, deleteEvent, createSession, getSession, deleteSession,
 } = require('./db');
 const { seed } = require('./seed');
 const migrate = require('./migrate');
@@ -188,6 +188,20 @@ function findEvent(idOrSlug) {
   return db.prepare('SELECT * FROM events WHERE id = ? OR slug = ?').get(idOrSlug, idOrSlug);
 }
 
+// A finished event (end time has passed, not a draft): only its recap may be
+// edited. Details, status, dates and the guest list are locked.
+function isPastEvent(row) {
+  return Boolean(row) && row.status !== 'draft' && Date.now() > new Date(row.ends_at).getTime();
+}
+
+function lockedForGuest(guest) {
+  return isPastEvent(db.prepare('SELECT * FROM events WHERE id = ?').get(guest.event_id));
+}
+
+function pastEventLocked(res) {
+  return sendError(res, 409, 'past_event_locked', 'This event has finished. Its details and guest list are locked — only the recap can be edited.');
+}
+
 function trackView(eventId) {
   logActivity(eventId, 'page.view', {});
 }
@@ -253,10 +267,10 @@ async function handleApi(req, res, url, pathname) {
   if (method === 'GET' && pathname === '/api/public/stats') {
     const events = db.prepare("SELECT COUNT(*) AS n FROM events WHERE status = 'published' AND is_private = 0").get().n;
     const guests = db.prepare(`SELECT COALESCE(SUM(1 + plus_ones), 0) AS n FROM guests g
-      JOIN events e ON e.id = g.event_id WHERE g.status = 'confirmed' AND e.is_private = 0 AND e.status = 'published'`).get().n;
-    const cities = db.prepare("SELECT COUNT(DISTINCT city) AS n FROM events WHERE is_private = 0 AND status = 'published'").get().n;
+      JOIN events e ON e.id = g.event_id WHERE g.status = 'confirmed' AND e.is_private = 0 AND e.status = 'published' AND e.is_sample = 0`).get().n;
+    const cities = db.prepare("SELECT COUNT(DISTINCT city) AS n FROM events WHERE is_private = 0 AND status = 'published' AND is_sample = 0").get().n;
     const recaps = db.prepare(`SELECT COUNT(*) AS n FROM recaps r JOIN events e ON e.id = r.event_id
-      WHERE r.status = 'published' AND e.is_private = 0 AND e.status = 'published'`).get().n;
+      WHERE r.status = 'published' AND e.is_private = 0 AND e.status = 'published' AND e.is_sample = 0`).get().n;
     return sendJson(res, 200, { events, guests, cities, recaps });
   }
 
@@ -436,7 +450,8 @@ async function handleApi(req, res, url, pathname) {
     const body = await readBody(req);
     const row = findEvent(studioEventMatch[1]);
     if (!row) return sendError(res, 404, 'not_found', 'Event not found');
-    const allowed = ['title', 'subtitle', 'description', 'venue', 'city', 'capacity', 'status', 'starts_at', 'ends_at', 'rsvp_open_at', 'rsvp_close_at', 'hero_line', 'cover_url', 'theme', 'is_private', 'external_url'];
+    if (isPastEvent(row)) return pastEventLocked(res);
+    const allowed = ['title', 'subtitle', 'description', 'venue', 'city', 'capacity', 'status', 'starts_at', 'ends_at', 'rsvp_open_at', 'rsvp_close_at', 'hero_line', 'cover_url', 'theme', 'is_private', 'is_sample', 'external_url'];
     const sets = [];
     const values = [];
     for (const key of allowed) {
@@ -462,6 +477,7 @@ async function handleApi(req, res, url, pathname) {
     const guest = db.prepare('SELECT * FROM guests WHERE id = ? AND event_id = (SELECT id FROM events WHERE slug = ? OR id = ?)')
       .get(recoverLinkMatch[2], recoverLinkMatch[1], recoverLinkMatch[1]);
     if (!guest) return sendError(res, 404, 'not_found', 'Guest not found');
+    if (lockedForGuest(guest)) return pastEventLocked(res);
     // Rotate the token so the previous link stops working. The organizer can
     // then resend the new private link (WeChat, email, or read it aloud).
     const raw = token();
@@ -470,11 +486,33 @@ async function handleApi(req, res, url, pathname) {
     return sendJson(res, 200, { manageUrl: `/t/${raw}`, absoluteUrl: `${req.headers.origin || ''}/t/${raw}`, guestName: guest.name });
   }
 
+  const studioGuestMatch = pathname.match(/^\/api\/studio\/guests\/([a-z0-9_]+)$/);
+  if (method === 'PATCH' && studioGuestMatch) {
+    const body = await readBody(req);
+    const guest = db.prepare('SELECT * FROM guests WHERE id = ?').get(studioGuestMatch[1]);
+    if (!guest) return sendError(res, 404, 'not_found', 'Guest not found');
+    if (lockedForGuest(guest)) return pastEventLocked(res);
+    const name = cleanName(body.name);
+    if (name.length < 2) return sendError(res, 400, 'invalid_name', 'Please enter a full name.');
+    db.prepare('UPDATE guests SET name = ?, updated_at = ? WHERE id = ?').run(name, nowIso(), guest.id);
+    return sendJson(res, 200, { guest: serializeGuest(db.prepare('SELECT * FROM guests WHERE id = ?').get(guest.id), getEventById(guest.event_id)) });
+  }
+
+  if (method === 'DELETE' && studioGuestMatch) {
+    const guest = db.prepare('SELECT * FROM guests WHERE id = ?').get(studioGuestMatch[1]);
+    if (!guest) return sendError(res, 404, 'not_found', 'Guest not found');
+    if (lockedForGuest(guest)) return pastEventLocked(res);
+    deleteGuest(guest.id);
+    logActivity(guest.event_id, 'guest.deleted', { guestId: guest.id });
+    return sendJson(res, 200, { ok: true, deleted: guest.id });
+  }
+
   const checkinMatch = pathname.match(/^\/api\/studio\/guests\/([a-z0-9_]+)\/checkin$/);
   if (method === 'POST' && checkinMatch) {
     const body = await readBody(req);
     const guest = db.prepare('SELECT * FROM guests WHERE id = ?').get(checkinMatch[1]);
     if (!guest) return sendError(res, 404, 'not_found', 'Guest not found');
+    if (lockedForGuest(guest)) return pastEventLocked(res);
     const checkedIn = body.checkedIn !== false;
     db.prepare('UPDATE guests SET checked_in_at = ?, updated_at = ? WHERE id = ?')
       .run(checkedIn ? nowIso() : null, nowIso(), guest.id);

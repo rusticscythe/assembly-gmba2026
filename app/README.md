@@ -127,7 +127,7 @@ The demo rooms are dated **relative to the day the database is created**, so the
 
 Public: `GET /api/health`, `GET /api/public/stats`, `GET /api/events`, `GET /api/events/:slug`, `GET /api/events/:slug/recap`, `POST /api/events/:slug/rsvp`, `GET /api/guest?token=`, `POST /api/guest/cancel`, `POST /api/guest/restore`.
 
-Organizer-only (session cookie; `POST /api/studio/login` sets it): `GET /api/studio/session`, `POST /api/studio/logout`, `GET/POST /api/studio/events`, `GET/PATCH/DELETE /api/studio/events/:slug`, `GET /api/studio/events/:slug/export.csv`, `GET /api/studio/handover.zip`, `POST /api/studio/guests/:id/checkin`, `POST /api/studio/events/:slug/guests/:id/manage-link`, `POST /api/studio/events/:slug/recap/publish|unpublish`, `POST /api/ai/recap`, `POST /api/ai/brief`, `GET /api/studio/migration`, `POST /api/studio/migrate`, `GET /api/studio/activity`.
+Organizer-only (session cookie; `POST /api/studio/login` sets it): `GET /api/studio/session`, `POST /api/studio/logout`, `GET/POST /api/studio/events`, `GET/PATCH/DELETE /api/studio/events/:slug`, `GET /api/studio/events/:slug/export.csv`, `GET /api/studio/handover.zip`, `PATCH/DELETE /api/studio/guests/:id`, `POST /api/studio/guests/:id/checkin`, `POST /api/studio/events/:slug/guests/:id/manage-link`, `POST /api/studio/events/:slug/recap/publish|unpublish`, `POST /api/ai/recap`, `POST /api/ai/brief`, `GET /api/studio/migration`, `POST /api/studio/migrate`, `GET /api/studio/activity`.
 
 `POST /api/studio/login` body `{ "passcode": "..." }`. `POST /api/studio/events` accepts title, subtitle, description, kind, capacity, startsAt/endsAt (ISO), venue, city, speakerName, speakerRole, theme, rsvpMode, heroLine, isPrivate.
 
@@ -145,7 +145,7 @@ app/
 ├── handover.js               handover package: zero-dependency zip of app + guides
 ├── scripts/reset-class.mjs   backup + safe reset for a new term
 ├── fixtures/                 v1-shaped demo CSV
-├── test/smoke.test.js        10 public + studio tests
+├── test/smoke.test.js        12 public + studio tests
 ├── test/auth.test.js         7 organizer gate, class-only, manage-link tests
 ├── test/handover.test.js     3 handover zip + malformed-URL tests
 ├── railway.json · .nvmrc
@@ -171,7 +171,7 @@ app/
 npm test
 ```
 
-20 integration tests. They start three isolated servers with temporary databases and cover: Studio API locked without a session; public routes stay open; wrong passcode rejected; passcode unlocks Studio with an HttpOnly cookie; logout invalidates the session; class-only event hidden and RSVP blocked for the public (and flipped back); organizer can issue a fresh manage link and the old one stops working; default-passcode flag; seed visibility; RSVP lifecycle (create, duplicate, cancel, restore); capacity + waitlist on a full room; recap completeness; idempotent v1 migration with ticket/link verification; event creation; check-in; CSV export; external-link events (redirect, RSVP closed, editable dates); permanent event deletion; handover zip is organizer-only, valid and free of runtime data; malformed URL gets a 400 without crashing the server.
+22 integration tests. They start three isolated servers with temporary databases and cover: Studio API locked without a session; public routes stay open; wrong passcode rejected; passcode unlocks Studio with an HttpOnly cookie; logout invalidates the session; class-only event hidden and RSVP blocked for the public (and flipped back); organizer can issue a fresh manage link and the old one stops working; default-passcode flag; seed visibility; RSVP lifecycle (create, duplicate, cancel, restore); capacity + waitlist on a full room; recap completeness; idempotent v1 migration with ticket/link verification; event creation; check-in; CSV export; external-link events (redirect, RSVP closed, editable dates); permanent event deletion; guest removal and sample-event flag; past-event lock (details and guest list read-only); handover zip is organizer-only, valid and free of runtime data; malformed URL gets a 400 without crashing the server.
 
 ---
 
