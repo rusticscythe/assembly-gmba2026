@@ -56,7 +56,7 @@ assembly-gmba2026/
     ├── db.js · seed.js · migrate.js · ai.js · handover.js
     ├── public/                ← pages, styles, scripts, fonts, photos
     ├── scripts/reset-class.mjs
-    ├── test/                  ← 23 integration tests
+    ├── test/                  ← 24 integration tests
     └── railway.json
 ```
 
@@ -76,7 +76,7 @@ assembly-gmba2026/
 - **One shared organizer passcode, not per-person accounts.** Fine for this class tool; change it if a co-organizer leaves.
 - **Data lives in one SQLite file** on a persistent volume. Export the CSV after every event. The `reset-class` script backs up before it clears.
 - **The committee can take the code with them.** Studio → **Settings → Handover package → Download package (.zip)** (or the sidebar link) downloads a zip of the app, guides and screenshots — the exact version the site is running, and never guest data or passwords. It is the same package you are reading now, so it can be redeployed anywhere.
-- **Optional AI.** Recaps can be drafted by Ada in a local simulated mode (free, no key). Add `OPENAI_API_KEY` to use a real model.
+- **Optional AI.** Recaps and evening sections can be drafted by Ada in a local simulated mode (free, no key). Add an OpenAI-compatible API key, endpoint and model in **Studio → Settings → Ada AI** (or set `OPENAI_API_KEY`) to switch Ada to a live model.
 - **Free to run at class volume:** Railway usage is roughly $0–5/month; everything else is open-source or free tier.
 
 ---

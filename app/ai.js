@@ -11,11 +11,54 @@
  */
 
 const crypto = require('node:crypto');
-const { db, nowIso } = require('./db');
+const { db, nowIso, getSetting } = require('./db');
 
-const MODEL = process.env.AI_MODEL || 'gpt-5-mini';
+const DEFAULT_MODEL = 'gpt-5-mini';
+const DEFAULT_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 const INPUT_USD_PER_M = Number(process.env.AI_INPUT_USD_PER_M || 0.25);
 const OUTPUT_USD_PER_M = Number(process.env.AI_OUTPUT_USD_PER_M || 2);
+
+// An endpoint can be a full chat-completions URL, a .../v1 base URL, or a bare
+// host (which gets /v1/chat/completions). Plain HTTP is allowed only for local
+// testing; production endpoints must be HTTPS.
+function normalizeEndpoint(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  let url;
+  try { url = new URL(raw); } catch { return null; }
+  if (!['https:', 'http:'].includes(url.protocol)) return null;
+  if (url.username || url.password) return null;
+  if (url.protocol === 'http:' && !['localhost', '127.0.0.1', '::1', '[::1]'].includes(url.hostname)) return null;
+  if (!url.pathname || url.pathname === '/') url.pathname = '/v1/chat/completions';
+  else if (/\/v1\/?$/.test(url.pathname)) url.pathname = `${url.pathname.replace(/\/+$/, '')}/chat/completions`;
+  return url.toString();
+}
+
+// Resolution order: Studio → Settings (database), then server environment.
+function getAiConfig() {
+  const dbKey = (getSetting('ai_api_key') || '').trim();
+  const envKey = (process.env.OPENAI_API_KEY || '').trim();
+  const apiKey = dbKey || envKey;
+  const source = dbKey ? 'settings' : (envKey ? 'env' : 'none');
+  const endpoint = normalizeEndpoint(getSetting('ai_endpoint'))
+    || normalizeEndpoint(process.env.AI_ENDPOINT)
+    || DEFAULT_ENDPOINT;
+  const model = (getSetting('ai_model') || process.env.AI_MODEL || DEFAULT_MODEL).trim();
+  return { apiKey, endpoint, model, source };
+}
+
+function publicAiConfig() {
+  const config = getAiConfig();
+  let endpointHost = '';
+  try { endpointHost = new URL(config.endpoint).host; } catch { /* keep empty */ }
+  return {
+    configured: Boolean(config.apiKey),
+    source: config.source,
+    endpoint: config.endpoint,
+    endpointHost,
+    model: config.model,
+  };
+}
 
 const STOP = new Set(`a an and are as at be but by for from had has have he her his i if in into is it its
 just like me my not of on or our out she so than that the their them then there these they this to too
@@ -150,17 +193,17 @@ function costOf(tokensIn, tokensOut) {
 }
 
 async function callModel(system, user) {
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) return null;
+  const config = getAiConfig();
+  if (!config.apiKey) return null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45000);
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    const res = await fetch(config.endpoint, {
       method: 'POST',
       signal: controller.signal,
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${config.apiKey}` },
       body: JSON.stringify({
-        model: MODEL,
+        model: config.model,
         response_format: { type: 'json_object' },
         max_completion_tokens: 1600,
         messages: [
@@ -201,7 +244,8 @@ async function generateRecap({ eventId, notes }) {
   let result = null;
   let mode = 'simulated';
 
-  if (process.env.OPENAI_API_KEY) {
+  const config = getAiConfig();
+  if (config.apiKey) {
     try {
       const guestContext = guestRows.slice(0, 40).map((g) => `${g.name}: ${g.answers_json}`).join('\n');
       const system = `You are Ada, an event co-host who writes warm, specific, editorial recaps. Never invent names, quotes, or facts that are not supported by the notes. Return ONLY JSON with keys: headline (max 8 words), dek (max 24 words), summary (70-110 words), keywords (array of 3 objects {word, note}), quotes (array of up to 4 objects {name, text}, using names only if present in the notes), takeaways (array of 3 objects {title, body}).`;
@@ -211,7 +255,7 @@ async function generateRecap({ eventId, notes }) {
         mode = 'live';
         result = {
           ...live.data,
-          model: MODEL,
+          model: config.model,
           tokensIn: live.usage.tokensIn,
           tokensOut: live.usage.tokensOut,
         };
@@ -268,13 +312,14 @@ async function generateBrief({ prompt, kind }) {
   const started = Date.now();
   let result = null;
   let mode = 'simulated';
-  if (process.env.OPENAI_API_KEY) {
+  const config = getAiConfig();
+  if (config.apiKey) {
     try {
       const system = `You are Ada, an event co-host. Turn a rough brief into a sharp event page. Return ONLY JSON with keys: title (max 7 words), tagline (max 16 words), description (60-90 words), beats (array of 3 short strings), recapLine (max 14 words). Be specific, warm, and allergic to corporate language.`;
       const live = await callModel(system, `Kind: ${kind || 'gathering'}\nRough brief: ${prompt}`);
       if (live) {
         mode = 'live';
-        result = { ...live.data, model: MODEL, tokensIn: live.usage.tokensIn, tokensOut: live.usage.tokensOut };
+        result = { ...live.data, model: config.model, tokensIn: live.usage.tokensIn, tokensOut: live.usage.tokensOut };
       }
     } catch (error) {
       result = null;
@@ -371,7 +416,8 @@ async function generateEvening({ event, notes }) {
   const started = Date.now();
   let result = null;
   let mode = 'simulated';
-  if (process.env.OPENAI_API_KEY) {
+  const config = getAiConfig();
+  if (config.apiKey) {
     try {
       const system = 'You are Ada, an event co-host. Write the "The evening" section of an event page. Return ONLY JSON with keys: heading (max 8 words, punchy, like "A room, not a stage.") and beats (an array of exactly 3 objects with keys title (max 5 words) and body (max 22 words)). Use only facts from the event; do not invent speakers or times. Warm, specific, allergic to corporate language.';
       const user = [
@@ -397,7 +443,7 @@ async function generateEvening({ event, notes }) {
           result = {
             heading: String(data.heading).slice(0, 140),
             beats,
-            model: MODEL,
+            model: config.model,
             tokensIn: live.usage.tokensIn,
             tokensOut: live.usage.tokensOut,
           };
@@ -420,4 +466,14 @@ async function generateEvening({ event, notes }) {
   return { story: result, meta };
 }
 
-module.exports = { generateRecap, generateBrief, generateEvening, extractKeywords, MODEL };
+module.exports = {
+  generateRecap,
+  generateBrief,
+  generateEvening,
+  extractKeywords,
+  getAiConfig,
+  publicAiConfig,
+  normalizeEndpoint,
+  DEFAULT_ENDPOINT,
+  DEFAULT_MODEL,
+};

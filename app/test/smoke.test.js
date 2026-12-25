@@ -3,6 +3,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
+const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -392,4 +393,85 @@ test('CSV export is well formed', async () => {
   const lines = text.trim().split(/\r?\n/);
   assert.equal(lines[0].replace(/^\uFEFF/, ''), 'ticket_code,name,email,status,plus_ones,checked_in_at,created_at,canceled_at');
   assert.ok(lines.length >= 13);
+});
+
+test('AI settings are organizer-only, the key is never returned, and live drafts use the saved endpoint', async () => {
+  const anonGet = await fetch(`${BASE}/api/studio/ai`);
+  assert.equal(anonGet.status, 401);
+  const anonPost = await fetch(`${BASE}/api/studio/ai`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{}',
+  });
+  assert.equal(anonPost.status, 401);
+
+  const bad = await api('/api/studio/ai', { method: 'POST', body: JSON.stringify({ endpoint: 'ftp://example.com' }) });
+  assert.equal(bad.res.status, 400);
+  assert.equal(bad.body.error, 'invalid_endpoint');
+
+  let seenAuth = '';
+  let seenModel = '';
+  const mock = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      seenAuth = req.headers.authorization || '';
+      try { seenModel = JSON.parse(body).model; } catch { /* ignore */ }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({
+        choices: [{
+          message: {
+            content: JSON.stringify({
+              heading: 'From the test model.',
+              beats: [
+                { title: 'Live one', body: 'First live beat' },
+                { title: 'Live two', body: 'Second live beat' },
+                { title: 'Live three', body: 'Third live beat' },
+              ],
+            }),
+          },
+        }],
+        usage: { prompt_tokens: 12, completion_tokens: 34 },
+      }));
+    });
+  });
+  await new Promise((resolve) => mock.listen(4195, '127.0.0.1', resolve));
+  try {
+    const saved = await api('/api/studio/ai', {
+      method: 'POST',
+      body: JSON.stringify({
+        endpoint: 'http://127.0.0.1:4195/v1',
+        model: 'test-model',
+        apiKey: 'sk-test-secret-123',
+      }),
+    });
+    assert.equal(saved.res.status, 200);
+    assert.equal(saved.body.ai.configured, true);
+    assert.equal(saved.body.ai.source, 'settings');
+    assert.equal(saved.body.ai.endpoint, 'http://127.0.0.1:4195/v1/chat/completions');
+    assert.equal(saved.body.ai.model, 'test-model');
+    assert.ok(!JSON.stringify(saved.body).includes('sk-test-secret-123'), 'API key never returned');
+
+    const health = await api('/api/health');
+    assert.equal(health.body.ai, 'live');
+
+    const draft = await api('/api/ai/evening', {
+      method: 'POST',
+      body: JSON.stringify({ eventId: 'robotics-demo-night' }),
+    });
+    assert.equal(draft.res.status, 200);
+    assert.equal(draft.body.meta.mode, 'live');
+    assert.equal(draft.body.story.heading, 'From the test model.');
+    assert.equal(seenAuth, 'Bearer sk-test-secret-123');
+    assert.equal(seenModel, 'test-model');
+  } finally {
+    await new Promise((resolve) => mock.close(resolve));
+    const cleared = await api('/api/studio/ai', {
+      method: 'POST',
+      body: JSON.stringify({ clearApiKey: true, endpoint: '', model: '' }),
+    });
+    assert.equal(cleared.res.status, 200);
+    assert.equal(cleared.body.ai.configured, false);
+    assert.equal(cleared.body.ai.source, 'none');
+  }
 });

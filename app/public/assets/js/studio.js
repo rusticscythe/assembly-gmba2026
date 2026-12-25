@@ -1340,6 +1340,77 @@ function renderSettings() {
   });
   side.appendChild(links.wrap);
 
+  // Workspace-level Ada AI provider settings (organizer only, key write-only).
+  const aiPanel = panel('Ada AI', h('span', 'micro', 'recap + evening drafts'));
+  const aiStatus = h('p', 'micro', 'Checking AI settings…');
+  aiStatus.style.marginBottom = '4px';
+  aiPanel.body.appendChild(aiStatus);
+  const aiField = (label, input) => {
+    const wrap = h('label', 'field');
+    wrap.style.marginTop = '10px';
+    wrap.appendChild(h('span', null, label));
+    wrap.appendChild(input);
+    return wrap;
+  };
+  const aiEndpoint = h('input');
+  aiEndpoint.type = 'url';
+  aiEndpoint.placeholder = 'https://api.openai.com/v1/chat/completions';
+  aiEndpoint.autocomplete = 'off';
+  const aiModelInput = h('input');
+  aiModelInput.type = 'text';
+  aiModelInput.placeholder = 'gpt-5-mini';
+  aiModelInput.autocomplete = 'off';
+  const aiKeyInput = h('input');
+  aiKeyInput.type = 'password';
+  aiKeyInput.placeholder = 'sk-… (leave blank to keep the saved key)';
+  aiKeyInput.autocomplete = 'new-password';
+  aiPanel.body.appendChild(aiField('Endpoint URL (OpenAI-compatible, https)', aiEndpoint));
+  aiPanel.body.appendChild(aiField('Model', aiModelInput));
+  aiPanel.body.appendChild(aiField('API key', aiKeyInput));
+  aiPanel.body.appendChild(h('p', 'micro', 'The key is stored server-side in the class database and never shown again. The endpoint must accept OpenAI-style chat completions and JSON output. Without a key, Ada stays in free simulated mode.'));
+  const aiActions = h('div');
+  aiActions.style.display = 'flex';
+  aiActions.style.gap = '8px';
+  aiActions.style.flexWrap = 'wrap';
+  aiActions.style.marginTop = '10px';
+  const clearAiKey = actionButton('Remove key', async () => {
+    if (!confirm('Remove the saved API key? Ada will return to simulated mode.')) return;
+    clearAiKey.disabled = true;
+    try {
+      const data = await fetchJSON('/api/studio/ai', { method: 'POST', body: JSON.stringify({ clearApiKey: true }) });
+      paintAiSettings(data.ai);
+      toast('API key removed. Ada is back in simulated mode.');
+    } catch (err) { toast(err.message); } finally { clearAiKey.disabled = false; }
+  });
+  const saveAi = actionButton('Save AI settings', async () => {
+    saveAi.disabled = true;
+    try {
+      const payload = { endpoint: aiEndpoint.value.trim(), model: aiModelInput.value.trim() };
+      if (aiKeyInput.value.trim()) payload.apiKey = aiKeyInput.value.trim();
+      const data = await fetchJSON('/api/studio/ai', { method: 'POST', body: JSON.stringify(payload) });
+      paintAiSettings(data.ai);
+      toast(data.ai.configured ? 'Ada is live — drafts will use the connected model.' : 'Saved. Ada is still simulated until an API key is added.');
+    } catch (err) { toast(err.message); } finally { saveAi.disabled = false; }
+  });
+  aiActions.appendChild(saveAi);
+  aiActions.appendChild(clearAiKey);
+  aiPanel.body.appendChild(aiActions);
+  side.appendChild(aiPanel.wrap);
+
+  function paintAiSettings(ai) {
+    aiStatus.textContent = ai.configured
+      ? `Live — ${ai.model} @ ${ai.endpointHost}${ai.source === 'env' ? ' (server env)' : ''}`
+      : 'Simulated — no API key saved yet. Add one below to switch Ada to a live model.';
+    aiStatus.style.color = ai.configured ? 'var(--ok)' : 'var(--muted)';
+    aiEndpoint.value = ai.endpoint || '';
+    aiModelInput.value = ai.model || '';
+    aiKeyInput.value = '';
+    clearAiKey.hidden = !(ai.configured && ai.source === 'settings');
+  }
+  fetchJSON('/api/studio/ai').then((data) => paintAiSettings(data.ai)).catch(() => {
+    aiStatus.textContent = 'Could not load AI settings.';
+  });
+
   const handover = panel('Handover package', h('span', 'micro', 'pass it on'));
   handover.body.appendChild(h('p', null, 'The app, the organizer manual and the deployment guide — exactly the version this site runs — in one zip. Use it to redeploy somewhere else, or to hand the class tool to the next committee. Guest data is never included.'));
   handover.body.appendChild(actionButton('Download package (.zip) ↓', downloadHandover));

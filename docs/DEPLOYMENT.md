@@ -73,10 +73,13 @@ COOKIE_SECURE=true
 | `COOKIE_SECURE=true` | Session cookie is only sent over HTTPS | Railway gives HTTPS automatically |
 | `STUDIO_SESSION_HOURS` | How long a Studio login lasts | Optional, default `12` |
 | `PORT` | Port to listen on | Railway sets this automatically — don't add it |
-| `OPENAI_API_KEY` | Enables live AI drafts for Ada | Optional. Without it, Ada runs in free simulated mode |
-| `AI_MODEL` | Model name when a key is set | Optional, default `gpt-5-mini` |
+| `OPENAI_API_KEY` | Enables live AI drafts for Ada | Optional — can also be added in Studio → Settings → Ada AI. Without a key, Ada runs in free simulated mode |
+| `AI_MODEL` | Model name when a key is set | Optional, default `gpt-5-mini`; also editable in Studio |
+| `AI_ENDPOINT` | OpenAI-compatible chat-completions URL | Optional, default `https://api.openai.com/v1/chat/completions`; also editable in Studio |
 
 Save. Railway redeploys with the new variables.
+
+> **Ada from Studio:** the `OPENAI_API_KEY`, `AI_MODEL` and `AI_ENDPOINT` variables are optional. A signed-in organizer can instead open **Studio → Settings → Ada AI** and enter an OpenAI-compatible endpoint URL, model name and API key. Those values are stored in the class database, take precedence over the environment variables, and the key is never shown again. **Remove key** switches Ada back to simulated mode.
 
 ### 2.5 Get the public URL
 
@@ -207,7 +210,7 @@ cd app
 npm test
 ```
 
-They start three isolated servers on temporary databases and check 23 behaviours (RSVP lifecycle, capacity, waitlist, recap, migration, organizer gate, private events, manage-link rotation, external-link events and editable dates, permanent event deletion, guest removal and sample-event flag, past-event locking, evening-section editing and Ada evening drafts, handover zip contents and organizer-only access, malformed-URL resilience).
+They start three isolated servers on temporary databases and check 24 behaviours (RSVP lifecycle, capacity, waitlist, recap, migration, organizer gate, private events, manage-link rotation, external-link events and editable dates, permanent event deletion, guest removal and sample-event flag, past-event locking, evening-section editing and Ada evening drafts, AI provider settings, handover zip contents and organizer-only access, malformed-URL resilience).
 
 ---
 
@@ -285,7 +288,8 @@ This service runs one small launcher (`live-server.js` in the deployment bundle)
 | `STUDIO_PASSCODE` | `gmba2026` | **change** | Shared organizer passcode |
 | `STUDIO_SESSION_HOURS` | `12` | no | How long a Studio session lasts |
 | `COOKIE_SECURE` | auto in production | no | Force the Secure flag on the session cookie |
-| `OPENAI_API_KEY` | — | no | Enables live Ada drafts |
-| `AI_MODEL` | `gpt-5-mini` | no | Model name for live drafts |
+| `OPENAI_API_KEY` | — | no | Enables live Ada drafts (or set the key in Studio → Settings → Ada AI) |
+| `AI_MODEL` | `gpt-5-mini` | no | Model name for live drafts (also editable in Studio) |
+| `AI_ENDPOINT` | `https://api.openai.com/v1/chat/completions` | no | OpenAI-compatible chat-completions endpoint (also editable in Studio) |
 | `AI_INPUT_USD_PER_M` | `0.25` | no | Cost estimate: input price per million tokens |
 | `AI_OUTPUT_USD_PER_M` | `2` | no | Cost estimate: output price per million tokens |

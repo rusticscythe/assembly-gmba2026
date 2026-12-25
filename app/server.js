@@ -14,6 +14,7 @@ const {
   db, DB_PATH, nowIso, id, token, hashToken, ticketCode, logActivity,
   getEventBySlug, getEventById, listEvents, createEvent, findGuestByToken,
   serializeGuest, normalizeBeats, promoteWaitlist, deleteGuest, deleteEvent, createSession, getSession, deleteSession,
+  setSetting, deleteSetting,
 } = require('./db');
 const { seed } = require('./seed');
 const migrate = require('./migrate');
@@ -261,7 +262,7 @@ async function handleApi(req, res, url, pathname) {
   const method = req.method;
 
   if (method === 'GET' && pathname === '/api/health') {
-    return sendJson(res, 200, { ok: true, db: DB_PATH, ai: process.env.OPENAI_API_KEY ? 'live' : 'simulated', time: nowIso() });
+    return sendJson(res, 200, { ok: true, db: DB_PATH, ai: ada.getAiConfig().apiKey ? 'live' : 'simulated', time: nowIso() });
   }
 
   if (method === 'GET' && pathname === '/api/public/stats') {
@@ -414,6 +415,39 @@ async function handleApi(req, res, url, pathname) {
   // Everything below is organizer-only. Public routes above remain open.
   if (url.pathname.startsWith('/api/studio/') || url.pathname === '/api/ai/brief' || url.pathname === '/api/ai/evening') {
     if (!requireOrganizer(req, res)) return undefined;
+  }
+
+  // Ada AI provider settings (organizer only; the key is write-only).
+  if (method === 'GET' && pathname === '/api/studio/ai') {
+    return sendJson(res, 200, { ai: ada.publicAiConfig() });
+  }
+
+  if ((method === 'POST' || method === 'PATCH') && pathname === '/api/studio/ai') {
+    const body = await readBody(req);
+    if (body.endpoint !== undefined) {
+      const raw = String(body.endpoint || '').trim();
+      if (!raw) {
+        deleteSetting('ai_endpoint');
+      } else {
+        const normalized = ada.normalizeEndpoint(raw);
+        if (!normalized) {
+          return sendError(res, 400, 'invalid_endpoint', 'Enter a valid HTTPS endpoint URL (http is allowed only for localhost).');
+        }
+        setSetting('ai_endpoint', normalized);
+      }
+    }
+    if (body.model !== undefined) {
+      const model = String(body.model || '').trim().slice(0, 80);
+      if (model) setSetting('ai_model', model);
+      else deleteSetting('ai_model');
+    }
+    if (body.clearApiKey === true) {
+      deleteSetting('ai_api_key');
+    } else if (typeof body.apiKey === 'string' && body.apiKey.trim()) {
+      setSetting('ai_api_key', body.apiKey.trim().slice(0, 500));
+    }
+    auditAction(req, 'ai.settings_updated', {});
+    return sendJson(res, 200, { ai: ada.publicAiConfig() });
   }
 
   if (method === 'GET' && pathname === '/api/studio/events') {
@@ -804,6 +838,7 @@ server.listen(PORT, HOST, () => {
   console.log(`\n  ASSEMBLY prototype  →  http://${HOST}:${PORT}`);
   console.log(`  Studio              →  http://${HOST}:${PORT}/studio`);
   console.log(`  Demo event          →  http://${HOST}:${PORT}/e/founder-series-02`);
-  console.log(`  Ada mode            →  ${process.env.OPENAI_API_KEY ? 'live (' + process.env.AI_MODEL + ')' : 'simulated (set OPENAI_API_KEY for live)'}`);
+  const aiConfig = ada.getAiConfig();
+  console.log(`  Ada mode            →  ${aiConfig.apiKey ? `live (${aiConfig.model})` : 'simulated (add an API key in Studio → Settings, or set OPENAI_API_KEY)'}`);
   console.log(`  DB                  →  ${DB_PATH}\n`);
 });

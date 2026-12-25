@@ -150,7 +150,7 @@ Marking someone is for attendance only; it does not change their seat.
 3. Read it. Improve the notes (more specifics → better draft) and press **Draft with Ada** again to regenerate.
 4. **Publish recap →**. The public page is `<site>/e/<event-slug>/recap`. Use **Unpublish** to take it back to draft, **View page ↗** to see it.
 
-If the site was deployed without an AI key, Ada drafts in **simulated mode** — local, free, and clearly labelled. With a key, the preview shows the real model name and the tiny per-draft cost.
+If the site was deployed without an AI key, Ada drafts in **simulated mode** — local, free, and clearly labelled. To switch Ada to a real model, open **Studio → Settings → Ada AI**: enter an OpenAI-compatible **endpoint URL**, a **model** name and your **API key**, then **Save AI settings**. The key is stored server-side and is never shown again; **Remove key** returns Ada to simulated mode. With a key, previews show the real model name and the tiny per-draft cost. The same panel also powers **Draft with Ada ✨** in the evening section.
 
 > Ada never publishes on its own. The draft is yours to edit and publish.
 
