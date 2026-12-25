@@ -817,10 +817,14 @@ a.link{display:block;margin-top:18px;color:#8b93ad;font-size:12px;text-decoratio
 function sendFile(res, file) {
   const ext = path.extname(file).toLowerCase();
   const stat = fs.statSync(file);
+  // Images and fonts can be cached; HTML, JS and CSS are revalidated so UI
+  // updates show up on the next normal reload instead of an hour later.
+  const longLived = ['.woff2', '.jpg', '.jpeg', '.png', '.webp', '.svg', '.ico'].includes(ext)
+    || file.includes(`${path.sep}vendor${path.sep}`);
   res.writeHead(200, {
     'content-type': MIME[ext] || 'application/octet-stream',
     'content-length': stat.size,
-    'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+    'cache-control': longLived ? 'public, max-age=604800' : 'no-cache',
   });
   fs.createReadStream(file).pipe(res);
 }

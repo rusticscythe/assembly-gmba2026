@@ -821,6 +821,13 @@ const SAMPLE_NOTES = `- The room was smaller than the ambition, and better for i
 function renderAda() {
   const e = state.event;
   view.appendChild(headBlock('Ada · event co-host', 'Draft the recap.', 'Paste the host notes or a transcript. Ada returns a draft with keywords, quotes and takeaways. Nothing publishes without you.', [
+    actionButton('Ada AI settings →', () => {
+      navigate('settings');
+      setTimeout(() => {
+        const target = $('#ada-ai');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+    }),
     e.recap && e.recap.status === 'published' ? linkButton('View public recap ↗', `/e/${e.slug}/recap`) : null,
   ].filter(Boolean)));
 
@@ -1342,6 +1349,7 @@ function renderSettings() {
 
   // Workspace-level Ada AI provider settings (organizer only, key write-only).
   const aiPanel = panel('Ada AI', h('span', 'micro', 'recap + evening drafts'));
+  aiPanel.wrap.id = 'ada-ai';
   const aiStatus = h('p', 'micro', 'Checking AI settings…');
   aiStatus.style.marginBottom = '4px';
   aiPanel.body.appendChild(aiStatus);
@@ -1395,7 +1403,7 @@ function renderSettings() {
   aiActions.appendChild(saveAi);
   aiActions.appendChild(clearAiKey);
   aiPanel.body.appendChild(aiActions);
-  side.appendChild(aiPanel.wrap);
+  side.insertBefore(aiPanel.wrap, links.wrap);
 
   function paintAiSettings(ai) {
     aiStatus.textContent = ai.configured
