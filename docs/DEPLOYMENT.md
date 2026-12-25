@@ -30,10 +30,10 @@ cd assembly-gmba2026
 git init
 git add -A
 git commit -m "Assembly GMBA 2026 class hub"
-gh repo create gmba2026-events --private --source=. --push
+gh repo create gmba2026-events --public --source=. --push
 ```
 
-If you don't have the GitHub CLI, create an empty repository on github.com and follow the push instructions it shows. The `.gitignore` files keep `.data/` (the local database and its backups), `.env` files and `node_modules/` out of Git. Keep the repo private if only the committee should have the code, and invite them as collaborators; anyone without GitHub access can still get the same files from **Studio → Settings → Handover package**.
+If you don't have the GitHub CLI, create an empty repository on github.com and follow the push instructions it shows. The `.gitignore` files keep `.data/` (the local database and its backups), `.env` files and `node_modules/` out of Git. Make the repository public so the committee can download the code without an invite (or keep it private and add collaborators); anyone without GitHub access can still get the same files from **Studio → Settings → Handover package**.
 
 If you prefer a repository that contains only `app/`, that still works: push from inside `app/` and Railway picks up `app/railway.json`.
 
@@ -207,7 +207,7 @@ cd app
 npm test
 ```
 
-They start three isolated servers on temporary databases and check 22 behaviours (RSVP lifecycle, capacity, waitlist, recap, migration, organizer gate, private events, manage-link rotation, external-link events and editable dates, permanent event deletion, guest removal and sample-event flag, past-event locking, handover zip contents and organizer-only access, malformed-URL resilience).
+They start three isolated servers on temporary databases and check 23 behaviours (RSVP lifecycle, capacity, waitlist, recap, migration, organizer gate, private events, manage-link rotation, external-link events and editable dates, permanent event deletion, guest removal and sample-event flag, past-event locking, evening-section editing and Ada evening drafts, handover zip contents and organizer-only access, malformed-URL resilience).
 
 ---
 
@@ -253,7 +253,7 @@ Every running copy of Assembly can give a signed-in organizer the exact package 
 
 - The zip is `assembly-gmba2026/` with the app, this deployment guide, the organizer manual and the screenshots — ready to run locally (`cd app && npm start`) or to deploy again by following section 2.
 - It never includes the SQLite database, guest lists, session cookies, passwords or `.env` files, so it is safe to send to committee members who want to deploy their own copy.
-- On Railway, share the private GitHub repository instead (or as well) if they should follow updates.
+- On Railway, share the GitHub repository instead (or as well) if they should follow updates.
 
 ---
 
@@ -270,7 +270,7 @@ The GMBA 2026 class instance runs on Railway in the existing `founders-table-rsv
 
 This service runs one small launcher (`live-server.js` in the deployment bundle) that starts Assembly on the root and keeps the v1 site and AI Talk running from the same container and the same `/data` volume; each app has its own database file on that volume (`assembly.db`, `registrations.db`, `ai-talk.db`). That is how it fits on Railway's Free plan (1 project, 3 services, 1 volume). A plain Assembly deployment elsewhere works exactly as described in section 2.
 
-**Code:** the handover package lives in the private repository <https://github.com/rusticscythe/assembly-gmba2026> (invite committee members as collaborators). The live service still deploys the combined bundle described above; the repository holds the portable Assembly package.
+**Code:** the handover package lives in the public repository <https://github.com/rusticscythe/assembly-gmba2026>. The live service still deploys the combined bundle described above; the repository holds the portable Assembly package.
 
 ---
 

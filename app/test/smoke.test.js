@@ -284,6 +284,55 @@ test('organizer can remove a guest and mark an event as a sample', async () => {
   assert.ok(!remaining.body.guests.some((g) => g.id === guest.id));
 });
 
+test('the evening section is editable per event and Ada can draft it', async () => {
+  const created = await api('/api/studio/events', {
+    method: 'POST',
+    body: JSON.stringify({
+      title: `Evening Section ${Date.now()}`,
+      startsAt: '2027-09-01T18:30:00+08:00',
+      endsAt: '2027-09-01T21:00:00+08:00',
+      capacity: 20,
+    }),
+  });
+  assert.equal(created.res.status, 201);
+  const slug = created.body.event.slug;
+  assert.equal(created.body.event.storyTitle, null);
+  assert.deepEqual(created.body.event.storyBeats, []);
+
+  const beats = [
+    { title: 'One', body: 'First beat' },
+    { title: 'Two', body: 'Second beat' },
+    { title: 'Three', body: 'Third beat' },
+  ];
+  const patched = await api(`/api/studio/events/${slug}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ story_title: 'A table, not a panel.', storyBeats: beats }),
+  });
+  assert.equal(patched.res.status, 200);
+  assert.equal(patched.body.event.storyTitle, 'A table, not a panel.');
+  assert.deepEqual(patched.body.event.storyBeats, beats);
+  const pub = await api(`/api/events/${slug}`);
+  assert.equal(pub.body.event.storyTitle, 'A table, not a panel.');
+  assert.equal(pub.body.event.storyBeats[1].body, 'Second beat');
+
+  const anon = await fetch(`${BASE}/api/ai/evening`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ eventId: slug }),
+  });
+  assert.equal(anon.status, 401);
+
+  const draft = await api('/api/ai/evening', {
+    method: 'POST',
+    body: JSON.stringify({ eventId: slug, notes: 'A relaxed dinner for the class' }),
+  });
+  assert.equal(draft.res.status, 200);
+  assert.equal(typeof draft.body.story.heading, 'string');
+  assert.equal(draft.body.story.beats.length, 3);
+  assert.ok(draft.body.story.beats.every((beat) => beat.title && beat.body));
+  assert.equal(draft.body.meta.mode, 'simulated');
+});
+
 test('past events lock details and guest edits while the recap stays available', async () => {
   const created = await api('/api/studio/events', {
     method: 'POST',
@@ -327,6 +376,9 @@ test('past events lock details and guest edits while the recap stays available',
 
   const manage = await api(`/api/studio/events/${slug}/guests/${guestId}/manage-link`, { method: 'POST' });
   assert.equal(manage.res.status, 409);
+
+  const eveningDraft = await api('/api/ai/evening', { method: 'POST', body: JSON.stringify({ eventId: slug }) });
+  assert.equal(eveningDraft.res.status, 409);
 
   // Recap routes are not locked (404 here only because no recap exists yet).
   const recap = await api(`/api/studio/events/${slug}/recap/unpublish`, { method: 'POST' });

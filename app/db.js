@@ -50,6 +50,8 @@ CREATE TABLE IF NOT EXISTS events (
   rsvp_mode TEXT NOT NULL DEFAULT 'open' CHECK (rsvp_mode IN ('open','approval','waitlist')),
   theme TEXT NOT NULL DEFAULT 'ink',
   hero_line TEXT,
+  story_title TEXT,
+  story_beats_json TEXT NOT NULL DEFAULT '[]',
   cover_url TEXT,
   external_url TEXT,
   speaker_name TEXT,
@@ -145,6 +147,12 @@ if (!eventColumns.includes('external_url')) {
 }
 if (!eventColumns.includes('is_sample')) {
   db.exec('ALTER TABLE events ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0');
+}
+if (!eventColumns.includes('story_title')) {
+  db.exec('ALTER TABLE events ADD COLUMN story_title TEXT');
+}
+if (!eventColumns.includes('story_beats_json')) {
+  db.exec("ALTER TABLE events ADD COLUMN story_beats_json TEXT NOT NULL DEFAULT '[]'");
 }
 
 const nowIso = () => new Date().toISOString();
@@ -259,6 +267,8 @@ function serializeEvent(row, opts = {}) {
     rsvpMode: row.rsvp_mode,
     theme: row.theme,
     heroLine: row.hero_line,
+    storyTitle: row.story_title || null,
+    storyBeats: JSON.parse(row.story_beats_json || '[]'),
     coverUrl: row.cover_url,
     externalUrl: row.external_url || null,
     speaker: row.speaker_name ? {
@@ -295,6 +305,14 @@ function getEventById(eventId, opts = {}) {
   return serializeEvent(db.prepare('SELECT * FROM events WHERE id = ?').get(eventId), opts);
 }
 
+function normalizeBeats(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 4).map((beat) => ({
+    title: String((beat && beat.title) || '').slice(0, 120),
+    body: String((beat && beat.body) || '').slice(0, 400),
+  })).filter((beat) => beat.title || beat.body);
+}
+
 function createEvent(input, orgId) {
   const org = db.prepare('SELECT * FROM orgs WHERE id = ?').get(orgId);
   if (!org) throw new Error('Unknown organisation');
@@ -310,9 +328,10 @@ function createEvent(input, orgId) {
   db.prepare(`
     INSERT INTO events (id, org_id, slug, title, subtitle, description, kind, series, edition,
       starts_at, ends_at, timezone, venue, city, capacity, status, rsvp_open_at, rsvp_close_at,
-      rsvp_mode, theme, hero_line, cover_url, external_url, speaker_name, speaker_role, speaker_bio,
+      rsvp_mode, theme, hero_line, story_title, story_beats_json, cover_url, external_url,
+      speaker_name, speaker_role, speaker_bio,
       speaker_photo, questions_json, is_private, is_sample, created_at, updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `).run(
     eventId, orgId, slug, title,
     String(input.subtitle || '').slice(0, 200) || null,
@@ -328,6 +347,8 @@ function createEvent(input, orgId) {
     ['open', 'approval', 'waitlist'].includes(input.rsvpMode) ? input.rsvpMode : 'open',
     theme,
     String(input.heroLine || '').slice(0, 120) || null,
+    String(input.storyTitle || '').slice(0, 140) || null,
+    JSON.stringify(normalizeBeats(input.storyBeats)),
     String(input.coverUrl || '').slice(0, 300) || null,
     String(input.externalUrl || '').slice(0, 300) || null,
     String(input.speakerName || '').slice(0, 80) || null,
@@ -443,6 +464,7 @@ module.exports = {
   createEvent,
   findGuestByToken,
   serializeGuest,
+  normalizeBeats,
   promoteWaitlist,
   deleteGuest,
   deleteEvent,

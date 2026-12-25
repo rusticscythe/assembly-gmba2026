@@ -105,10 +105,38 @@ function renderSpeaker() {
   }
 }
 
+function renderStoryTitle() {
+  const node = $('#story-title');
+  if (!node) return;
+  const raw = String(event.storyTitle || 'A room, not a stage.').trim() || 'A room, not a stage.';
+  const comma = raw.indexOf(',');
+  const lines = comma >= 0 && comma < raw.length - 1
+    ? [raw.slice(0, comma + 1), raw.slice(comma + 1).trim()]
+    : [raw];
+  node.innerHTML = '';
+  lines.forEach((line, lineIndex) => {
+    if (lineIndex) node.appendChild(document.createElement('br'));
+    const words = line.split(/\s+/).filter(Boolean);
+    const last = words.pop() || '';
+    if (words.length) node.appendChild(document.createTextNode(`${words.join(' ')} `));
+    if (lineIndex === lines.length - 1) {
+      const em = document.createElement('em');
+      em.textContent = last;
+      node.appendChild(em);
+    } else {
+      node.appendChild(document.createTextNode(last));
+    }
+  });
+}
+
 function renderBeats() {
   const wrap = $('#ev-beats');
   wrap.innerHTML = '';
-  beatsFor(event).forEach(([title, body], i) => {
+  const custom = Array.isArray(event.storyBeats) ? event.storyBeats : [];
+  const beats = custom.length
+    ? custom.map((beat) => [beat.title || '', beat.body || '']).filter(([title, body]) => title || body)
+    : beatsFor(event);
+  beats.slice(0, 4).forEach(([title, body], i) => {
     const beat = el('div', 'ev-beat');
     beat.appendChild(el('span', 'ev-beat__num', `0${i + 1}`));
     const copy = el('div');
@@ -257,6 +285,7 @@ async function refresh() {
   renderSeats();
   renderRecent();
   renderSpeaker();
+  renderStoryTitle();
   renderBeats();
   updateStateUI();
   buildQuestions();

@@ -296,4 +296,107 @@ async function generateBrief({ prompt, kind }) {
   return { brief: result, meta };
 }
 
-module.exports = { generateRecap, generateBrief, extractKeywords, MODEL };
+function localEvening({ event, notes }) {
+  const kind = event.kind || 'gathering';
+  const block = `${event.title || ''} ${event.subtitle || ''} ${notes || event.description || ''}`;
+  const keys = extractKeywords(block, 3).map((key) => key.toLowerCase());
+  const a = keys[0] || 'the room';
+  const short = String(notes || event.description || '').replace(/\s+/g, ' ').trim();
+  const headings = {
+    talk: 'A conversation, not a lecture.',
+    lunch: 'A table, not a panel.',
+    'demo night': 'A floor full of demos.',
+    workshop: 'Hands on, heads together.',
+    gathering: 'A room, not a stage.',
+  };
+  const beatsByKind = {
+    gathering: [
+      ['Come as you are', short ? `${short} No stage, no seating chart — the room is small on purpose.` : 'No stage, no seating chart. The room is small on purpose, so everyone is part of the evening.'],
+      ['A short opening', 'A few words to set the table — then the room takes over.'],
+      ['The part after', `Notes, introductions, and the ${a} conversation you did not expect.`],
+    ],
+    talk: [
+      ['Doors, food, and the first ten minutes', `No name badges, no queue of pitches. ${event.speaker && event.speaker.name ? `${event.speaker.name.split(' ')[0]} takes the chair.` : 'The room is small enough to meet everyone.'}`],
+      ['Three short demos', 'People building the thing, showing the thing — including the parts that still break.'],
+      ['One honest conversation', `The questions the room actually came with, on ${a} and everything around it. No slides.`],
+    ],
+    lunch: [
+      ['Ten chairs, one table', 'Lunch is on the table before the conversation starts. Sit anywhere; there is no head of the table.'],
+      ['Real talk, no slides', 'The founder tells the story from day one — including the parts that did not make the press release.'],
+      ['The questions after', 'The best part happens when the plates are cleared and nobody wants to leave.'],
+    ],
+    'demo night': [
+      ['Tables, teams, and three robots', 'Student teams bring what they built. Extension cords are provided; polish is optional.'],
+      ['Show what breaks', 'The demo that fails is usually the most useful one in the room.'],
+      ['Standing room', 'The table is full, the room is not. Come watch, ask, and meet the teams.'],
+    ],
+    workshop: [
+      ['A quick framing', 'What we are making, what we are not, and how the room will work.'],
+      ['Hands on the thing', `Short rounds on ${a} — bring a laptop and a question.`],
+      ['Show and tell', 'What changed in an hour, and what you will try next.'],
+    ],
+  };
+  const beats = (beatsByKind[kind] || beatsByKind.gathering).slice(0, 3).map(([title, body]) => ({ title, body }));
+  return {
+    heading: headings[kind] || headings.gathering,
+    beats,
+    model: 'simulated',
+    tokensIn: Math.ceil((block.length + 500) / 4),
+    tokensOut: 260,
+  };
+}
+
+async function generateEvening({ event, notes }) {
+  const started = Date.now();
+  let result = null;
+  let mode = 'simulated';
+  if (process.env.OPENAI_API_KEY) {
+    try {
+      const system = 'You are Ada, an event co-host. Write the "The evening" section of an event page. Return ONLY JSON with keys: heading (max 8 words, punchy, like "A room, not a stage.") and beats (an array of exactly 3 objects with keys title (max 5 words) and body (max 22 words)). Use only facts from the event; do not invent speakers or times. Warm, specific, allergic to corporate language.';
+      const user = [
+        `Event: ${event.title}`,
+        `Format: ${event.kind || 'gathering'}`,
+        event.subtitle ? `Subtitle: ${event.subtitle}` : '',
+        event.description ? `Description: ${event.description}` : '',
+        event.heroLine ? `Hero line: ${event.heroLine}` : '',
+        event.speaker && event.speaker.name ? `Speaker: ${event.speaker.name}` : '',
+        notes ? `Organizer notes: ${notes}` : '',
+      ].filter(Boolean).join('\n');
+      const live = await callModel(system, user);
+      if (live) {
+        const data = live.data || {};
+        const beats = Array.isArray(data.beats)
+          ? data.beats.map((beat) => ({
+            title: String((beat && beat.title) || '').slice(0, 120),
+            body: String((beat && beat.body) || '').slice(0, 400),
+          })).filter((beat) => beat.title || beat.body).slice(0, 3)
+          : [];
+        if (data.heading && beats.length) {
+          mode = 'live';
+          result = {
+            heading: String(data.heading).slice(0, 140),
+            beats,
+            model: MODEL,
+            tokensIn: live.usage.tokensIn,
+            tokensOut: live.usage.tokensOut,
+          };
+        }
+      }
+    } catch (error) {
+      result = null;
+      console.warn('[ada] live evening failed, falling back:', error.message);
+    }
+  }
+  if (!result) result = localEvening({ event, notes });
+  const meta = {
+    mode,
+    model: result.model,
+    tokensIn: result.tokensIn,
+    tokensOut: result.tokensOut,
+    costUsd: costOf(result.tokensIn, result.tokensOut),
+    latencyMs: Date.now() - started,
+  };
+  return { story: result, meta };
+}
+
+module.exports = { generateRecap, generateBrief, generateEvening, extractKeywords, MODEL };

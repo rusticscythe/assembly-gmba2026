@@ -22,7 +22,7 @@
 | Know exactly what the app does and does not do | [README.md](README.md) |
 | See what it looks like | [screenshots/](screenshots/) |
 
-**Source repository (private):** <https://github.com/rusticscythe/assembly-gmba2026> — invite committee members as collaborators to give them the code; anyone without GitHub access can download the same package from Studio (see the row above).
+**Source repository (public):** <https://github.com/rusticscythe/assembly-gmba2026> — anyone can browse or download the code; the same package is also available inside Studio (see the row above).
 
 ## The 60-second version
 
@@ -56,7 +56,7 @@ assembly-gmba2026/
     ├── db.js · seed.js · migrate.js · ai.js · handover.js
     ├── public/                ← pages, styles, scripts, fonts, photos
     ├── scripts/reset-class.mjs
-    ├── test/                  ← 22 integration tests
+    ├── test/                  ← 23 integration tests
     └── railway.json
 ```
 

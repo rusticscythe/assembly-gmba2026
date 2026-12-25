@@ -72,6 +72,8 @@ The event is live immediately. From **Overview**, use **Copy link** to share it.
 
 **Studio → Settings**. Change title, description, external link, cover image URL, capacity, start/end dates, RSVP opens/closes, room, theme, status (draft / published / archived) or **Visibility** (Class only or public). Click **Save changes**. Changes are live when you save.
 
+**The evening section on the event page.** Below the fields is a block for the page's "The evening" section: the big heading (e.g. *A room, not a stage.*) and three beats (a short title and a sentence each). Leave them empty to use the built-in defaults for the event format, type your own, or press **Draft with Ada ✨** to have Ada suggest a heading and three beats from the event's title, description and notes. Ada only fills the form — nothing is saved until you click **Save changes**.
+
 **Past events are locked.** Once an event has finished, its details, dates, status, visibility and guest list are read-only in Studio (the guest list still exports). Only the recap can still be edited and published — that is the place for anything that happened after the event.
 
 Sample events have a **Kind of event** setting: choose **Sample event** to label the event and its guests as sample and keep them out of the public guest count.

@@ -13,7 +13,7 @@ const crypto = require('node:crypto');
 const {
   db, DB_PATH, nowIso, id, token, hashToken, ticketCode, logActivity,
   getEventBySlug, getEventById, listEvents, createEvent, findGuestByToken,
-  serializeGuest, promoteWaitlist, deleteGuest, deleteEvent, createSession, getSession, deleteSession,
+  serializeGuest, normalizeBeats, promoteWaitlist, deleteGuest, deleteEvent, createSession, getSession, deleteSession,
 } = require('./db');
 const { seed } = require('./seed');
 const migrate = require('./migrate');
@@ -412,7 +412,7 @@ async function handleApi(req, res, url, pathname) {
   }
 
   // Everything below is organizer-only. Public routes above remain open.
-  if (url.pathname.startsWith('/api/studio/') || url.pathname === '/api/ai/brief') {
+  if (url.pathname.startsWith('/api/studio/') || url.pathname === '/api/ai/brief' || url.pathname === '/api/ai/evening') {
     if (!requireOrganizer(req, res)) return undefined;
   }
 
@@ -451,11 +451,15 @@ async function handleApi(req, res, url, pathname) {
     const row = findEvent(studioEventMatch[1]);
     if (!row) return sendError(res, 404, 'not_found', 'Event not found');
     if (isPastEvent(row)) return pastEventLocked(res);
-    const allowed = ['title', 'subtitle', 'description', 'venue', 'city', 'capacity', 'status', 'starts_at', 'ends_at', 'rsvp_open_at', 'rsvp_close_at', 'hero_line', 'cover_url', 'theme', 'is_private', 'is_sample', 'external_url'];
+    const allowed = ['title', 'subtitle', 'description', 'venue', 'city', 'capacity', 'status', 'starts_at', 'ends_at', 'rsvp_open_at', 'rsvp_close_at', 'hero_line', 'story_title', 'cover_url', 'theme', 'is_private', 'is_sample', 'external_url'];
     const sets = [];
     const values = [];
     for (const key of allowed) {
       if (body[key] !== undefined) { sets.push(`${key} = ?`); values.push(body[key]); }
+    }
+    if (body.storyBeats !== undefined) {
+      sets.push('story_beats_json = ?');
+      values.push(JSON.stringify(normalizeBeats(body.storyBeats)));
     }
     if (!sets.length) return sendError(res, 400, 'no_fields', 'Nothing to update');
     sets.push('updated_at = ?'); values.push(nowIso(), row.id);
@@ -556,6 +560,18 @@ async function handleApi(req, res, url, pathname) {
     if (!body.eventId) return sendError(res, 400, 'missing_event', 'eventId is required');
     if (!rateLimit(`recap:${clientIp(req)}`, 12)) return sendError(res, 429, 'rate_limited', 'Give Ada a minute.');
     const out = await ada.generateRecap({ eventId: body.eventId, notes: String(body.notes || '').slice(0, 20000) });
+    return sendJson(res, 200, out);
+  }
+
+  if (method === 'POST' && pathname === '/api/ai/evening') {
+    const body = await readBody(req);
+    if (!body.eventId) return sendError(res, 400, 'missing_event', 'eventId is required');
+    if (!rateLimit(`evening:${clientIp(req)}`, 20)) return sendError(res, 429, 'rate_limited', 'Give Ada a minute.');
+    const row = findEvent(body.eventId);
+    if (!row) return sendError(res, 404, 'not_found', 'Event not found');
+    if (isPastEvent(row)) return pastEventLocked(res);
+    const event = getEventById(row.id, { includePrivate: true });
+    const out = await ada.generateEvening({ event, notes: String(body.notes || '').slice(0, 4000) });
     return sendJson(res, 200, out);
   }
 

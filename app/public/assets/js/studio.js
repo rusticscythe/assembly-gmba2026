@@ -1104,6 +1104,34 @@ function renderImport() {
 
 /* --------------------------------------------------------------- settings */
 
+const DEFAULT_STORY_TITLE = 'A room, not a stage.';
+
+function defaultBeatsFor(ev) {
+  const maps = {
+    talk: [
+      ['Doors, food, and the first awkward ten minutes', 'No name badges, no queue of pitches. The room is small enough that you will meet everyone before the first demo.'],
+      ['Three short demos', 'People building the thing, showing the thing — including the parts that still break.'],
+      ['One honest conversation', `${ev.speaker ? ev.speaker.name.split(' ')[0] : 'The speaker'} takes the questions the room actually came with. No slides.`],
+    ],
+    lunch: [
+      ['Ten chairs, one table', 'Lunch is on the table before the conversation starts. Sit anywhere; there is no head of the table.'],
+      ['Real talk, no slides', 'The founder tells the story from day one — including the parts that did not make the press release.'],
+      ['The questions after', 'The best part happens when the plates are cleared and nobody wants to leave.'],
+    ],
+    'demo night': [
+      ['Eight tables, three robots', 'Student teams bring what they built. Extension cords are provided; polish is optional.'],
+      ['Show what breaks', 'The demo that fails is usually the most useful one in the room.'],
+      ['Standing room', 'The table is full, the room is not. Come watch, ask, and meet the teams.'],
+    ],
+    gathering: [
+      ['A small room, on purpose', 'No stage, no back row. Everyone is in the conversation.'],
+      ['A short opening', 'Context, not a keynote — then the room takes over.'],
+      ['The part after', 'Notes, introductions, and the thing you did not expect to talk about.'],
+    ],
+  };
+  return maps[ev.kind] || maps.gathering;
+}
+
 function renderSettings() {
   const e = state.event;
   const locked = e.state === 'past';
@@ -1168,6 +1196,93 @@ function renderSettings() {
     if (locked) input.disabled = true;
   });
 
+  // "The evening" section on the event page: a heading and three beats.
+  const effectiveBeats = Array.isArray(e.storyBeats) && e.storyBeats.length ? e.storyBeats : defaultBeatsFor(e);
+  const storyTitleField = h('label', 'field');
+  storyTitleField.style.gridColumn = '1 / -1';
+  storyTitleField.appendChild(h('span', null, 'Evening section heading (left side of the event page)'));
+  const storyTitleInput = h('input');
+  storyTitleInput.type = 'text';
+  storyTitleInput.name = 'story_title';
+  storyTitleInput.maxLength = 140;
+  storyTitleInput.placeholder = DEFAULT_STORY_TITLE;
+  storyTitleInput.value = e.storyTitle || '';
+  if (locked) storyTitleInput.disabled = true;
+  storyTitleField.appendChild(storyTitleInput);
+  form.appendChild(storyTitleField);
+
+  const beatsHead = h('div');
+  beatsHead.style.gridColumn = '1 / -1';
+  beatsHead.style.marginTop = '6px';
+  beatsHead.appendChild(h('p', 'micro', 'The evening beats — three short lines under the heading'));
+  form.appendChild(beatsHead);
+
+  const beatInputs = [];
+  for (let i = 0; i < 3; i += 1) {
+    const beat = effectiveBeats[i] || { title: '', body: '' };
+    const row = h('div');
+    row.style.gridColumn = '1 / -1';
+    row.style.display = 'grid';
+    row.style.gap = '8px';
+    const titleField = h('label', 'field');
+    titleField.appendChild(h('span', null, `Beat 0${i + 1} title`));
+    const titleInput = h('input');
+    titleInput.type = 'text';
+    titleInput.maxLength = 120;
+    titleInput.value = beat.title || '';
+    if (locked) titleInput.disabled = true;
+    titleField.appendChild(titleInput);
+    row.appendChild(titleField);
+    const bodyField = h('label', 'field');
+    bodyField.appendChild(h('span', null, `Beat 0${i + 1} text`));
+    const bodyInput = h('textarea');
+    bodyInput.rows = 2;
+    bodyInput.maxLength = 400;
+    bodyInput.value = beat.body || '';
+    if (locked) bodyInput.disabled = true;
+    bodyField.appendChild(bodyInput);
+    row.appendChild(bodyField);
+    form.appendChild(row);
+    beatInputs.push({ title: titleInput, body: bodyInput });
+  }
+
+  const adaRow = h('div');
+  adaRow.style.gridColumn = '1 / -1';
+  adaRow.style.display = 'flex';
+  adaRow.style.alignItems = 'center';
+  adaRow.style.gap = '10px';
+  adaRow.style.flexWrap = 'wrap';
+  const adaBtn = actionButton('Draft with Ada ✨', async () => {
+    adaBtn.disabled = true;
+    const idle = adaBtn.textContent;
+    adaBtn.textContent = 'Ada is thinking…';
+    try {
+      const notes = inputs.description ? inputs.description.value.trim() : '';
+      const data = await fetchJSON('/api/ai/evening', {
+        method: 'POST',
+        body: JSON.stringify({ eventId: e.id, notes }),
+      });
+      if (data.story) {
+        storyTitleInput.value = data.story.heading || '';
+        (data.story.beats || []).slice(0, 3).forEach((beat, i) => {
+          if (!beatInputs[i]) return;
+          beatInputs[i].title.value = beat.title || '';
+          beatInputs[i].body.value = beat.body || '';
+        });
+        toast(`Draft ready (${data.meta && data.meta.mode === 'live' ? 'live model' : 'simulated Ada'}). Review it, then Save changes.`, 4200);
+      }
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      adaBtn.disabled = locked;
+      adaBtn.textContent = idle;
+    }
+  });
+  if (locked) adaBtn.disabled = true;
+  adaRow.appendChild(adaBtn);
+  adaRow.appendChild(h('span', 'micro', 'Optional — fills the heading and beats above. Review, then Save changes.'));
+  form.appendChild(adaRow);
+
   const error = h('p', 'field__error');
   form.appendChild(error);
   const save = h('button', 'btn btn--small', locked ? 'Locked — past event' : 'Save changes');
@@ -1190,6 +1305,10 @@ function renderSettings() {
         }
         payload[name] = value;
       });
+      payload.story_title = storyTitleInput.value.trim();
+      payload.storyBeats = beatInputs
+        .map(({ title, body }) => ({ title: title.value.trim(), body: body.value.trim() }))
+        .filter((beat) => beat.title || beat.body);
       await fetchJSON(`/api/studio/events/${e.slug}`, { method: 'PATCH', body: JSON.stringify(payload) });
       toast('Event updated.');
       await loadEvents();
