@@ -70,7 +70,7 @@ The event is live immediately. From **Overview**, use **Copy link** to share it.
 
 ### Editing an event
 
-**Studio → Settings**. Change title, description, external link, capacity, start/end dates, RSVP opens/closes, room, theme, status (draft / published / archived) or **Visibility** (Class only or public). Click **Save changes**. Changes are live when you save.
+**Studio → Settings**. Change title, description, external link, cover image URL, capacity, start/end dates, RSVP opens/closes, room, theme, status (draft / published / archived) or **Visibility** (Class only or public). Click **Save changes**. Changes are live when you save.
 
 ### Archiving vs deleting
 

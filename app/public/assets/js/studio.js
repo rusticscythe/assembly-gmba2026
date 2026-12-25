@@ -1072,6 +1072,7 @@ function renderSettings() {
     ['Subtitle', 'text', 'subtitle', e.subtitle || '', 'full'],
     ['Description', 'textarea', 'description', e.description || '', 'full'],
     ['External link (optional — card and page point here; RSVP here is closed)', 'text', 'external_url', e.externalUrl || '', 'full'],
+    ['Cover image URL (optional — shown on the hub card)', 'text', 'cover_url', e.coverUrl || '', 'full'],
     ['Hero line', 'text', 'hero_line', e.heroLine || '', 'full'],
     ['Room', 'text', 'venue', e.venue || '', 'half'],
     ['City', 'text', 'city', e.city || '', 'half'],

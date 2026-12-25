@@ -436,7 +436,7 @@ async function handleApi(req, res, url, pathname) {
     const body = await readBody(req);
     const row = findEvent(studioEventMatch[1]);
     if (!row) return sendError(res, 404, 'not_found', 'Event not found');
-    const allowed = ['title', 'subtitle', 'description', 'venue', 'city', 'capacity', 'status', 'starts_at', 'ends_at', 'rsvp_open_at', 'rsvp_close_at', 'hero_line', 'theme', 'is_private', 'external_url'];
+    const allowed = ['title', 'subtitle', 'description', 'venue', 'city', 'capacity', 'status', 'starts_at', 'ends_at', 'rsvp_open_at', 'rsvp_close_at', 'hero_line', 'cover_url', 'theme', 'is_private', 'external_url'];
     const sets = [];
     const values = [];
     for (const key of allowed) {
