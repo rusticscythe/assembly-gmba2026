@@ -334,6 +334,7 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
 .row-btn:hover { border-color: var(--gold); color: var(--gold); }
 .row-btn--gold { border-color: rgba(230, 197, 126, 0.4); color: var(--gold); }
 .row-btn--on { background: rgba(169, 230, 184, 0.1); border-color: rgba(169, 230, 184, 0.4); color: var(--ok); }
+.row-btn--danger:hover { border-color: var(--danger); color: var(--danger); }
 .row-btn:disabled { opacity: 0.4; cursor: default; }
 
 .empty {

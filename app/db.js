@@ -374,6 +374,20 @@ function promoteWaitlist(eventId) {
   return next;
 }
 
+// Permanently removes an event with its guests, recap (FK cascade) and
+// activity trail. Callers are responsible for confirming with the organizer.
+function deleteEvent(eventId) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.prepare('DELETE FROM activity WHERE event_id = ?').run(eventId);
+    db.prepare('DELETE FROM events WHERE id = ?').run(eventId);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
 function createSession(ttlMs) {
   const sessionToken = token(32);
   const expires = new Date(Date.now() + ttlMs).toISOString();
@@ -420,5 +434,6 @@ module.exports = {
   findGuestByToken,
   serializeGuest,
   promoteWaitlist,
+  deleteEvent,
   EVENT_STATE,
 };

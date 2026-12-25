@@ -436,6 +436,20 @@ function renderEvents() {
     page.href = `/e/${ev.slug}`;
     page.target = '_blank';
     acts.appendChild(page);
+    const del = h('button', 'row-btn row-btn--danger', 'Delete');
+    del.type = 'button';
+    del.addEventListener('click', async () => {
+      if (!confirm(`Delete "${ev.title}" permanently? Its guests, tickets, recap and activity will be removed. This cannot be undone.`)) return;
+      try {
+        await fetchJSON(`/api/studio/events/${ev.slug}`, { method: 'DELETE' });
+        toast('Event deleted.');
+        if (state.slug === ev.slug) state.slug = '';
+        await loadEvents();
+        if (state.slug) await loadEvent(state.slug);
+        else render();
+      } catch (err) { toast(err.message); }
+    });
+    acts.appendChild(del);
     tr.appendChild(acts);
     tbody.appendChild(tr);
   });
@@ -1159,7 +1173,7 @@ function renderSettings() {
 
   const danger = panel('Danger zone', h('span', 'micro', 'careful'));
   danger.wrap.classList.add('danger-zone');
-  danger.body.appendChild(h('p', null, 'Archiving removes the event from public lists. Guest records and the recap stay intact.'));
+  danger.body.appendChild(h('p', null, 'Archiving hides the event from public lists but keeps guest records and the recap. Deleting is permanent: the event, its guests, tickets, recap and activity are removed. Export the guest CSV first.'));
   danger.body.appendChild(actionButton('Archive event', async () => {
     if (!confirm('Archive this event? The public page will stop appearing in listings.')) return;
     try {
@@ -1167,6 +1181,17 @@ function renderSettings() {
       toast('Event archived.');
       await loadEvents();
       await loadEvent(e.slug);
+    } catch (err) { toast(err.message); }
+  }));
+  danger.body.appendChild(actionButton('Delete event permanently', async () => {
+    if (!confirm(`Delete "${e.title}" permanently? Its guests, tickets, recap and activity will be removed. This cannot be undone.`)) return;
+    try {
+      await fetchJSON(`/api/studio/events/${e.slug}`, { method: 'DELETE' });
+      toast('Event deleted.');
+      state.slug = '';
+      await loadEvents();
+      if (state.slug) await loadEvent(state.slug);
+      else render();
     } catch (err) { toast(err.message); }
   }));
   side.appendChild(danger.wrap);

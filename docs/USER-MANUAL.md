@@ -72,9 +72,10 @@ The event is live immediately. From **Overview**, use **Copy link** to share it.
 
 **Studio → Settings**. Change title, description, external link, capacity, start/end dates, RSVP opens/closes, room, theme, status (draft / published / archived) or **Visibility** (Class only or public). Click **Save changes**. Changes are live when you save.
 
-### Deleting / archiving
+### Archiving vs deleting
 
-There is no delete button. Use **Status → Archived** in Settings to take an event out of the public list. Guests and the recap stay intact.
+- **Archive** — **Settings → Status → Archived** (or the Archive button in the Danger zone) takes an event out of the public list but keeps the guest records and the recap. The event stays visible in **Studio → Events** marked Archived, and can be set back to Published at any time.
+- **Delete permanently** — the **Delete** button on each row in **Studio → Events**, or **Settings → Danger zone → Delete event permanently**. This removes the event together with its guests, tickets, private manage links, recap and activity. It **cannot be undone**, so export the guest CSV first. You will be asked to confirm.
 
 ### Closing registration early
 

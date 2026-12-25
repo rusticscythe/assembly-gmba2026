@@ -13,7 +13,7 @@ const crypto = require('node:crypto');
 const {
   db, DB_PATH, nowIso, id, token, hashToken, ticketCode, logActivity,
   getEventBySlug, getEventById, listEvents, createEvent, findGuestByToken,
-  serializeGuest, promoteWaitlist, createSession, getSession, deleteSession,
+  serializeGuest, promoteWaitlist, deleteEvent, createSession, getSession, deleteSession,
 } = require('./db');
 const { seed } = require('./seed');
 const migrate = require('./migrate');
@@ -446,6 +446,15 @@ async function handleApi(req, res, url, pathname) {
     sets.push('updated_at = ?'); values.push(nowIso(), row.id);
     db.prepare(`UPDATE events SET ${sets.join(', ')} WHERE id = ?`).run(...values);
     return sendJson(res, 200, { event: getEventById(row.id, { includePrivate: true }) });
+  }
+
+  // Permanent removal: the event, its guests, tickets, recap and activity go.
+  if (method === 'DELETE' && studioEventMatch) {
+    const row = findEvent(studioEventMatch[1]);
+    if (!row) return sendError(res, 404, 'not_found', 'Event not found');
+    deleteEvent(row.id);
+    auditAction(req, 'event.deleted', { title: row.title, slug: row.slug });
+    return sendJson(res, 200, { ok: true, deleted: row.slug });
   }
 
   const recoverLinkMatch = pathname.match(/^\/api\/studio\/events\/([a-z0-9-]+)\/guests\/([a-z0-9_]+)\/manage-link$/);

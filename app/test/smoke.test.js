@@ -225,6 +225,44 @@ test('an external-link past event redirects its page, closes Assembly RSVP and c
   assert.equal(listed.body.events.find((e) => e.slug === slug).externalUrl, '/ai-talk/');
 });
 
+test('organizer can permanently delete an event with its guests and recap', async () => {
+  const title = `Delete Me ${Date.now()}`;
+  const created = await api('/api/studio/events', {
+    method: 'POST',
+    body: JSON.stringify({
+      title,
+      startsAt: '2027-07-01T18:30:00+08:00',
+      endsAt: '2027-07-01T21:00:00+08:00',
+      capacity: 5,
+    }),
+  });
+  assert.equal(created.res.status, 201);
+  const slug = created.body.event.slug;
+
+  const rsvp = await api(`/api/events/${slug}/rsvp`, {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Soon Deleted', email: 'delete-me@example.com' }),
+  });
+  assert.equal(rsvp.res.status, 201);
+  const manageToken = rsvp.body.manageToken;
+
+  const anon = await fetch(`${BASE}/api/studio/events/${slug}`, { method: 'DELETE' });
+  assert.equal(anon.status, 401);
+
+  const deleted = await api(`/api/studio/events/${slug}`, { method: 'DELETE' });
+  assert.equal(deleted.res.status, 200);
+  assert.equal(deleted.body.ok, true);
+
+  const gone = await api(`/api/studio/events/${slug}`);
+  assert.equal(gone.res.status, 404);
+  const publicGone = await api(`/api/events/${slug}`);
+  assert.equal(publicGone.res.status, 404);
+  const guestGone = await api(`/api/guest?token=${encodeURIComponent(manageToken)}`);
+  assert.equal(guestGone.res.status, 404);
+  const again = await api(`/api/studio/events/${slug}`, { method: 'DELETE' });
+  assert.equal(again.res.status, 404);
+});
+
 test('CSV export is well formed', async () => {
   const res = await fetch(BASE + '/api/studio/events/founder-series-01/export.csv', { headers: { cookie: organizerCookie } });
   assert.equal(res.status, 200);
