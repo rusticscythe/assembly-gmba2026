@@ -145,7 +145,7 @@ app/
 ├── handover.js               handover package: zero-dependency zip of app + guides
 ├── scripts/reset-class.mjs   backup + safe reset for a new term
 ├── fixtures/                 v1-shaped demo CSV
-├── test/smoke.test.js        8 public + studio tests
+├── test/smoke.test.js        9 public + studio tests
 ├── test/auth.test.js         7 organizer gate, class-only, manage-link tests
 ├── test/handover.test.js     3 handover zip + malformed-URL tests
 ├── railway.json · .nvmrc
@@ -171,7 +171,7 @@ app/
 npm test
 ```
 
-18 integration tests. They start three isolated servers with temporary databases and cover: Studio API locked without a session; public routes stay open; wrong passcode rejected; passcode unlocks Studio with an HttpOnly cookie; logout invalidates the session; class-only event hidden and RSVP blocked for the public (and flipped back); organizer can issue a fresh manage link and the old one stops working; default-passcode flag; seed visibility; RSVP lifecycle (create, duplicate, cancel, restore); capacity + waitlist on a full room; recap completeness; idempotent v1 migration with ticket/link verification; event creation; check-in; CSV export; handover zip is organizer-only, valid and free of runtime data; malformed URL gets a 400 without crashing the server.
+19 integration tests. They start three isolated servers with temporary databases and cover: Studio API locked without a session; public routes stay open; wrong passcode rejected; passcode unlocks Studio with an HttpOnly cookie; logout invalidates the session; class-only event hidden and RSVP blocked for the public (and flipped back); organizer can issue a fresh manage link and the old one stops working; default-passcode flag; seed visibility; RSVP lifecycle (create, duplicate, cancel, restore); capacity + waitlist on a full room; recap completeness; idempotent v1 migration with ticket/link verification; event creation; check-in; CSV export; external-link events (redirect, RSVP closed, editable dates); handover zip is organizer-only, valid and free of runtime data; malformed URL gets a 400 without crashing the server.
 
 ---
 

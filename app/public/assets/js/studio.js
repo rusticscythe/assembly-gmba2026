@@ -1057,10 +1057,13 @@ function renderSettings() {
     ['Title', 'text', 'title', e.title, 'full'],
     ['Subtitle', 'text', 'subtitle', e.subtitle || '', 'full'],
     ['Description', 'textarea', 'description', e.description || '', 'full'],
+    ['External link (optional — card and page point here; RSVP here is closed)', 'text', 'external_url', e.externalUrl || '', 'full'],
     ['Hero line', 'text', 'hero_line', e.heroLine || '', 'full'],
     ['Room', 'text', 'venue', e.venue || '', 'half'],
     ['City', 'text', 'city', e.city || '', 'half'],
     ['Capacity', 'number', 'capacity', e.capacity, 'half'],
+    ['Starts', 'datetime-local', 'starts_at', toLocalInput(e.startsAt, e.timezone), 'half'],
+    ['Ends', 'datetime-local', 'ends_at', toLocalInput(e.endsAt, e.timezone), 'half'],
     ['Theme', 'select', 'theme', e.theme, 'half', ['ink', 'paper', 'cobalt', 'acid']],
     ['RSVP opens', 'datetime-local', 'rsvp_open_at', toLocalInput(e.rsvpOpenAt, e.timezone), 'half'],
     ['RSVP closes', 'datetime-local', 'rsvp_close_at', toLocalInput(e.rsvpCloseAt, e.timezone), 'half'],
@@ -1113,7 +1116,7 @@ function renderSettings() {
         let value = input.value;
         if (name === 'capacity') value = Number(value);
         if (name === 'is_private') value = value === '1' ? 1 : 0;
-        if (name === 'rsvp_open_at' || name === 'rsvp_close_at') {
+        if (name === 'rsvp_open_at' || name === 'rsvp_close_at' || name === 'starts_at' || name === 'ends_at') {
           value = value ? new Date(value).toISOString() : null;
         }
         payload[name] = value;

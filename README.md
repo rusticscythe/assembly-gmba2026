@@ -56,7 +56,7 @@ assembly-gmba2026/
     ├── db.js · seed.js · migrate.js · ai.js · handover.js
     ├── public/                ← pages, styles, scripts, fonts, photos
     ├── scripts/reset-class.mjs
-    ├── test/                  ← 18 integration tests
+    ├── test/                  ← 19 integration tests
     └── railway.json
 ```
 

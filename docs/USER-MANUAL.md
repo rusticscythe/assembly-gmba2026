@@ -60,6 +60,7 @@ The dropdown at the top switches the active event.
    - **Room** and **City**.
    - **Speaker / role** — optional.
    - **Hero line** — optional, big italic line on the page.
+   - **External link** — optional: if set, the hub card and `/e/<slug>` send visitors to that URL instead (used for events hosted on their own page, like AI Talk), and Assembly RSVP is closed.
    - **Theme** — Ink/gold, Paper/blush, or Cobalt/lilac.
    - **RSVP mode** — open (first come) or approval required.
 3. **Class only** (checkbox, under the hero line): tick it if this event should NOT appear on the public hub and only organizers with the passcode can open it. Leave it unticked for normal class events.
@@ -69,7 +70,7 @@ The event is live immediately. From **Overview**, use **Copy link** to share it.
 
 ### Editing an event
 
-**Studio → Settings**. Change title, description, capacity, dates, room, theme, status (draft / published / archived) or **Visibility** (Class only or public). Click **Save changes**. Changes are live when you save.
+**Studio → Settings**. Change title, description, external link, capacity, start/end dates, RSVP opens/closes, room, theme, status (draft / published / archived) or **Visibility** (Class only or public). Click **Save changes**. Changes are live when you save.
 
 ### Deleting / archiving
 

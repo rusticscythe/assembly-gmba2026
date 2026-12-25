@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS events (
   theme TEXT NOT NULL DEFAULT 'ink',
   hero_line TEXT,
   cover_url TEXT,
+  external_url TEXT,
   speaker_name TEXT,
   speaker_role TEXT,
   speaker_bio TEXT,
@@ -137,6 +138,9 @@ db.exec(SCHEMA);
 const eventColumns = db.prepare('PRAGMA table_info(events)').all().map((c) => c.name);
 if (!eventColumns.includes('is_private')) {
   db.exec('ALTER TABLE events ADD COLUMN is_private INTEGER NOT NULL DEFAULT 0');
+}
+if (!eventColumns.includes('external_url')) {
+  db.exec('ALTER TABLE events ADD COLUMN external_url TEXT');
 }
 
 const nowIso = () => new Date().toISOString();
@@ -252,6 +256,7 @@ function serializeEvent(row, opts = {}) {
     theme: row.theme,
     heroLine: row.hero_line,
     coverUrl: row.cover_url,
+    externalUrl: row.external_url || null,
     speaker: row.speaker_name ? {
       name: row.speaker_name,
       role: row.speaker_role,
@@ -300,9 +305,9 @@ function createEvent(input, orgId) {
   db.prepare(`
     INSERT INTO events (id, org_id, slug, title, subtitle, description, kind, series, edition,
       starts_at, ends_at, timezone, venue, city, capacity, status, rsvp_open_at, rsvp_close_at,
-      rsvp_mode, theme, hero_line, cover_url, speaker_name, speaker_role, speaker_bio,
+      rsvp_mode, theme, hero_line, cover_url, external_url, speaker_name, speaker_role, speaker_bio,
       speaker_photo, questions_json, is_private, created_at, updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `).run(
     eventId, orgId, slug, title,
     String(input.subtitle || '').slice(0, 200) || null,
@@ -319,6 +324,7 @@ function createEvent(input, orgId) {
     theme,
     String(input.heroLine || '').slice(0, 120) || null,
     String(input.coverUrl || '').slice(0, 300) || null,
+    String(input.externalUrl || '').slice(0, 300) || null,
     String(input.speakerName || '').slice(0, 80) || null,
     String(input.speakerRole || '').slice(0, 120) || null,
     String(input.speakerBio || '').slice(0, 800) || null,

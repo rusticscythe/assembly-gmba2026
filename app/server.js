@@ -251,12 +251,12 @@ async function handleApi(req, res, url, pathname) {
   }
 
   if (method === 'GET' && pathname === '/api/public/stats') {
-    const events = db.prepare("SELECT COUNT(*) AS n FROM events WHERE status IN ('published','archived') AND is_private = 0").get().n;
+    const events = db.prepare("SELECT COUNT(*) AS n FROM events WHERE status = 'published' AND is_private = 0").get().n;
     const guests = db.prepare(`SELECT COALESCE(SUM(1 + plus_ones), 0) AS n FROM guests g
-      JOIN events e ON e.id = g.event_id WHERE g.status = 'confirmed' AND e.is_private = 0`).get().n;
-    const cities = db.prepare('SELECT COUNT(DISTINCT city) AS n FROM events WHERE is_private = 0').get().n;
+      JOIN events e ON e.id = g.event_id WHERE g.status = 'confirmed' AND e.is_private = 0 AND e.status = 'published'`).get().n;
+    const cities = db.prepare("SELECT COUNT(DISTINCT city) AS n FROM events WHERE is_private = 0 AND status = 'published'").get().n;
     const recaps = db.prepare(`SELECT COUNT(*) AS n FROM recaps r JOIN events e ON e.id = r.event_id
-      WHERE r.status = 'published' AND e.is_private = 0 AND e.status != 'draft'`).get().n;
+      WHERE r.status = 'published' AND e.is_private = 0 AND e.status = 'published'`).get().n;
     return sendJson(res, 200, { events, guests, cities, recaps });
   }
 
@@ -436,7 +436,7 @@ async function handleApi(req, res, url, pathname) {
     const body = await readBody(req);
     const row = findEvent(studioEventMatch[1]);
     if (!row) return sendError(res, 404, 'not_found', 'Event not found');
-    const allowed = ['title', 'subtitle', 'description', 'venue', 'city', 'capacity', 'status', 'rsvp_open_at', 'rsvp_close_at', 'hero_line', 'theme', 'is_private'];
+    const allowed = ['title', 'subtitle', 'description', 'venue', 'city', 'capacity', 'status', 'starts_at', 'ends_at', 'rsvp_open_at', 'rsvp_close_at', 'hero_line', 'theme', 'is_private', 'external_url'];
     const sets = [];
     const values = [];
     for (const key of allowed) {
@@ -582,6 +582,12 @@ async function createRsvp(req, res, slug) {
     return sendError(res, 403, 'private_event', 'This event is private to the class. RSVP is only open to organizers with access.');
   }
 
+  if (event.externalUrl) {
+    return sendError(res, 409, 'external_event', 'Registration for this event is handled on its own page.', {
+      externalUrl: event.externalUrl,
+    });
+  }
+
   if (['upcoming', 'closed', 'past', 'archived'].includes(event.state)) {
     const message = event.state === 'upcoming'
       ? 'Registration has not opened yet.'
@@ -672,6 +678,10 @@ function servePage(req, res, pathname, url) {
     const event = getEventBySlug(segments[1]);
     if (!event || event.status === 'draft') return notFound(res);
     if (event.isPrivate && !isOrganizer(req)) return privateGate(res);
+    if (event.externalUrl) {
+      res.writeHead(302, { Location: event.externalUrl });
+      return res.end();
+    }
     trackView(event.id);
     return sendFile(res, path.join(PUBLIC_DIR, 'event.html'));
   }

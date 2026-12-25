@@ -33,18 +33,21 @@ fetchJSON('/api/public/stats').then((stats) => {
 
 const FALLBACK_IMAGE = '/assets/photos/table-chat.jpg';
 
-function stateChip(state) {
+function stateChip(event) {
+  const state = event.state;
   const el = document.createElement('span');
   const variant = state === 'open' ? 'chip--ok' : state === 'full' ? 'chip--warn' : state === 'past' || state === 'closed' ? 'chip--muted' : '';
   el.className = `chip ${variant} event-card__chip`;
-  el.textContent = state === 'past' || state === 'closed' ? 'Recap ready' : statusLabel(state);
+  const hasRecap = event.recap && event.recap.status === 'published';
+  el.textContent = state === 'past' || state === 'closed' ? (hasRecap ? 'Recap ready' : 'Past event') : statusLabel(state);
   return el;
 }
 
 function renderCard(event) {
   const isPast = ['past', 'closed'].includes(event.state);
   const hasRecap = event.recap && event.recap.status === 'published';
-  const href = isPast && hasRecap ? `/e/${event.slug}/recap` : `/e/${event.slug}`;
+  const externalUrl = event.externalUrl || '';
+  const href = externalUrl || (isPast && hasRecap ? `/e/${event.slug}/recap` : `/e/${event.slug}`);
 
   const card = document.createElement('a');
   card.className = 'event-card';
@@ -59,7 +62,7 @@ function renderCard(event) {
   img.decoding = 'async';
   img.fetchPriority = 'high';
   media.appendChild(img);
-  media.appendChild(stateChip(event.state));
+  media.appendChild(stateChip(event));
   const date = document.createElement('span');
   date.className = 'event-card__date';
   date.textContent = formatDate(event.startsAt, event, { weekday: false });
@@ -95,13 +98,17 @@ function renderCard(event) {
   line.appendChild(left);
   line.appendChild(right);
   seats.appendChild(line);
-  body.appendChild(seats);
+  // Externally hosted events keep their own page (and their own guest list).
+  if (!externalUrl) body.appendChild(seats);
 
   const footer = document.createElement('div');
   footer.className = 'event-card__footer';
   const cta = document.createElement('span');
   cta.className = 'link-arrow';
-  cta.textContent = isPast && hasRecap ? 'Read the recap →' : event.state === 'full' ? 'Join the waitlist →' : 'Reserve a seat →';
+  cta.textContent = externalUrl ? 'Open the event page →'
+    : isPast && hasRecap ? 'Read the recap →'
+      : event.state === 'full' ? 'Join the waitlist →'
+        : isPast ? 'View the event →' : 'Reserve a seat →';
   footer.appendChild(cta);
   const note = document.createElement('span');
   note.className = 'event-card__note';

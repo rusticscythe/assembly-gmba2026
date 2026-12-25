@@ -184,6 +184,47 @@ test('check-in toggles and is reflected in counts', async () => {
   assert.ok(refreshed.body.event.counts.checked_in >= 1);
 });
 
+test('an external-link past event redirects its page, closes Assembly RSVP and can have its dates edited', async () => {
+  const title = `External Event ${Date.now()}`;
+  const created = await api('/api/studio/events', {
+    method: 'POST',
+    body: JSON.stringify({
+      title,
+      startsAt: '2027-06-01T18:30:00+08:00',
+      endsAt: '2027-06-01T21:00:00+08:00',
+      capacity: 30,
+    }),
+  });
+  assert.equal(created.res.status, 201);
+  const slug = created.body.event.slug;
+
+  const patched = await api(`/api/studio/events/${slug}`, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      starts_at: '2020-01-01T10:00:00.000Z',
+      ends_at: '2020-01-01T12:00:00.000Z',
+      external_url: '/ai-talk/',
+    }),
+  });
+  assert.equal(patched.res.status, 200);
+  assert.equal(patched.body.event.externalUrl, '/ai-talk/');
+  assert.equal(patched.body.event.state, 'past');
+
+  const page = await fetch(`${BASE}/e/${slug}`, { redirect: 'manual' });
+  assert.equal(page.status, 302);
+  assert.equal(page.headers.get('location'), '/ai-talk/');
+
+  const rsvp = await api(`/api/events/${slug}/rsvp`, {
+    method: 'POST',
+    body: JSON.stringify({ name: 'External Guest', email: 'external@example.com' }),
+  });
+  assert.equal(rsvp.res.status, 409);
+  assert.equal(rsvp.body.error, 'external_event');
+
+  const listed = await api('/api/events');
+  assert.equal(listed.body.events.find((e) => e.slug === slug).externalUrl, '/ai-talk/');
+});
+
 test('CSV export is well formed', async () => {
   const res = await fetch(BASE + '/api/studio/events/founder-series-01/export.csv', { headers: { cookie: organizerCookie } });
   assert.equal(res.status, 200);
